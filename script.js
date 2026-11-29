@@ -184,6 +184,7 @@ function dial(){
   c.on('data',m=>{
     if(m.t==='s'){S=m.s;mine=m.mine;status='';render()}
     else if(m.t==='err'){status=m.m;S=null;home()}
+    else if(m.t==='bye')resetLocal('L’hôte a terminé la partie.');
   });
   c.on('close',()=>{if(conn===c){conn=null;if(S){status='Connexion perdue, reconnexion…';render();setTimeout(connect,2000)}}});
 }
@@ -195,9 +196,27 @@ function sendVote(i){
   else if(conn&&conn.open)conn.send({t:'vote',i});
 }
 
+function resetLocal(msg){
+  try{if(conn)conn.close()}catch(e){}
+  try{if(peer)peer.destroy()}catch(e){}
+  peer=null;conn=null;host=false;H=null;S=null;mine=null;sel=null;lastN=-1;lastKey='';code='';
+  me.pid=store.get('dlh-pid');status=msg||'';home();
+}
+function hostEnd(){
+  if(!H)return;
+  H.players.forEach(p=>{if(p.conn&&p.conn.open)p.conn.send({t:'bye'})});
+  setTimeout(()=>resetLocal('Partie terminée.'),150);
+}
+function foot(){return host?'<button class="btn alt" id="end">Terminer la partie</button>':'<button class="btn alt" id="lv">Quitter la partie</button>'}
+function bindFoot(){
+  const e=$('#end'),l=$('#lv');
+  if(e)e.onclick=()=>{if(confirm('Terminer la partie pour tous les joueurs et revenir à l’accueil ?'))hostEnd()};
+  if(l)l.onclick=()=>{if(confirm('Quitter la partie ?'))resetLocal('Tu as quitté la partie.')};
+}
+
 /* ---------- Affichage ---------- */
 function home(){
-  app.innerHTML=`<h1><b>#</b>DisLeEnHashtag</h1>
+  app.innerHTML=`<h1><b>#</b>LeMeilleurHashTag</h1>
   <p class="sub">Le jeu qui transforme les images en hashtags. Chacun vote en secret depuis son téléphone pour le meilleur hashtag. Ceux qui ont voté pour le gagnant marquent 1 point. Premier à ${WIN} points gagne.</p>
   ${status?`<p class="status" role="status">${esc(status)}</p>`:''}
   <label class="lbl" for="nm">Ton nom</label><input id="nm" maxlength="20" placeholder="Ton nom" value="${esc(typed.name)}" autocomplete="nickname">
@@ -226,19 +245,20 @@ function render(){
 }
 function rLobby(){
   const n=S.players.filter(p=>p.on).length,link=location.href.split('?')[0].split('#')[0]+'?p='+S.code;
-  app.innerHTML=`<h1><b>#</b>DisLeEnHashtag</h1>${bar()}
+  app.innerHTML=`<h1><b>#</b>LeMeilleurHashTag</h1>${bar()}
   <p class="sub">${host?'Les joueurs entrent ce numéro sur leur téléphone :':'Tu as rejoint la partie.'}</p>
   <div class="code" aria-label="Numéro de la partie ${S.code}">${S.code}</div>
   ${host?'<button class="btn alt" id="sh">Partager le lien</button>':''}
   <h2 style="margin:24px 0 10px">Joueurs (${n}/${MAXP})</h2>
   <ul class="plist">${S.players.map(p=>`<li class="${p.on?'':'off'}">${esc(p.name)}${p.pid===me.pid?' (toi)':''}${p.pid==='host'?' · hôte':''}</li>`).join('')}</ul>
-  ${host?`<button class="btn" id="go" ${n<MINP?'disabled':''}>Lancer la partie</button>${n<MINP?`<p class="sub">Il faut au moins ${MINP} joueurs.</p>`:''}`:'<p class="sub">En attente du lancement par l’hôte…</p>'}`;
+  ${host?`<button class="btn" id="go" ${n<MINP?'disabled':''}>Lancer la partie</button>${n<MINP?`<p class="sub">Il faut au moins ${MINP} joueurs.</p>`:''}`:'<p class="sub">En attente du lancement par l’hôte…</p>'}${foot()}`;
   if(host){
     $('#go').onclick=hostStart;
     $('#sh').onclick=async()=>{
-      try{if(navigator.share)await navigator.share({title:'#DisLeEnHashtag',text:'Rejoins ma partie ! Numéro '+S.code,url:link});else{await navigator.clipboard.writeText(link);status='Lien copié.';render()}}catch(e){}
+      try{if(navigator.share)await navigator.share({title:'#LeMeilleurHashTag',text:'Rejoins ma partie ! Numéro '+S.code,url:link});else{await navigator.clipboard.writeText(link);status='Lien copié.';render()}}catch(e){}
     };
   }
+  bindFoot();
 }
 function rVote(){
   const on=S.players.filter(p=>p.on),done=on.filter(p=>p.voted).length;
@@ -246,24 +266,27 @@ function rVote(){
   <div class="tags">${S.tags.map((t,i)=>`<button class="tag" aria-pressed="${(sel??mine)===i}" data-i="${i}"><span class="n">${i+1}</span><span class="t">${esc(t)}</span><span></span></button>`).join('')}</div>
   <button class="btn" id="ok" ${sel===null||sel===mine?'disabled':''}>${mine===null?'Valider mon vote':'Changer mon vote'}</button>
   <p class="sub" style="margin-top:12px">${mine!==null?'Vote enregistré. ':''}${done}/${on.length} ont voté.</p>
-  ${host?`<button class="btn alt" id="rv" ${done?'':'disabled'}>Révéler maintenant</button>`:''}`;
+  ${host?`<button class="btn alt" id="rv" ${done?'':'disabled'}>Révéler maintenant</button>`:''}${foot()}`;
   app.querySelectorAll('button.tag').forEach(b=>b.onclick=()=>{sel=+b.dataset.i;rVote()});
   $('#ok').onclick=()=>{const i=sel;sendVote(i);sel=null;if(!host){mine=i;rVote()}};
   if(host)$('#rv').onclick=reveal;
+  bindFoot();
 }
 function rReveal(){
   const r=S.res,tot=Math.max(1,r.counts.reduce((a,b)=>a+b,0));
   const msg=r.win!==null?`${esc(S.tags[r.win])} l’emporte avec ${r.max} vote${r.max>1?'s':''}.`:'Égalité parfaite : personne ne marque de point.';
   app.innerHTML=board()+photo()+`<div class="tags">${S.tags.map((t,i)=>`<div class="tag ${i===r.win?'win':''}"><span class="n">${i+1}</span><span class="t">${esc(t)}</span><span class="v">${r.voters[i].map(esc).join(', ')||'—'}</span><span class="bar" style="width:${r.counts[i]/tot*100}%"></span></div>`).join('')}</div>
   <p class="msg">${msg}${r.tieAtTop?' Égalité en tête : on rejoue une manche.':''}</p>
-  ${host?`<button class="btn" id="nx">${r.over?'Voir le gagnant':'Manche suivante'}</button>`:'<p class="sub">En attente de l’hôte…</p>'}`;
+  ${host?`<button class="btn" id="nx">${r.over?'Voir le gagnant':'Manche suivante'}</button>`:'<p class="sub">En attente de l’hôte…</p>'}${foot()}`;
   if(host)$('#nx').onclick=hostNext;
+  bindFoot();
 }
 function rEnd(){
   const s=[...S.players].sort((a,b)=>b.pts-a.pts);
   app.innerHTML=`<div class="cover" style="padding-bottom:20px"><h1><b>${esc(s[0].name)}</b></h1><p class="msg">remporte la partie en ${S.n} manches.</p></div>
   <ol class="rank">${s.map(p=>`<li>${esc(p.name)} : ${p.pts} point${p.pts>1?'s':''}</li>`).join('')}</ol>
-  ${host?'<button class="btn" id="again">Rejouer avec les mêmes joueurs</button>':'<p class="sub">L’hôte peut relancer une partie.</p>'}`;
+  ${host?'<button class="btn" id="again">Rejouer avec les mêmes joueurs</button>':'<p class="sub">L’hôte peut relancer une partie.</p>'}${foot()}`;
   if(host)$('#again').onclick=hostAgain;
+  bindFoot();
 }
 home();
