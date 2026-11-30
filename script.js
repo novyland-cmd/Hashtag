@@ -155,8 +155,10 @@ if(typeof document!=='undefined') (()=>{
     setTimeout(()=>{if(exiting)finish(wasHost?'Vous avez terminé la partie pour tous.':'Vous avez quitté la partie.');},300);
   }
   function home(){
+    document.body?.setAttribute('data-phase','home');
+    $('leave-slot')?.replaceChildren(el('span','3–8 joueurs','pill'));
     app.replaceChildren();const section=el('section',undefined,'panel hero');
-    section.append(el('div','LE JEU DE LA MAJORITÉ','eyebrow'),el('h1','À quoi vous fait penser cette image ?'),el('p','Choisissez votre hashtag en secret. Pensez comme les autres pour marquer 1 point. Le premier seul en tête à 5 points gagne.','intro'));
+    section.append(el('div','LE JEU DE LA MAJORITÉ','eyebrow'),el('h1','À quoi vous fait penser cette image\u00a0?'),el('p','Choisissez votre hashtag en secret. Pensez comme les autres pour marquer 1 point. Le premier seul en tête à 5 points gagne.','intro'));
     const form=el('form');const label=el('label','Votre nom');label.htmlFor='name';const input=el('input');input.id='name';input.required=true;input.maxLength=24;input.autocomplete='nickname';input.value=name;
     form.append(label,input);const create=el('button','Créer une partie');create.type='submit';form.append(create);
     form.onsubmit=e=>{e.preventDefault();if(getName())createRoom();};
@@ -245,15 +247,20 @@ if(typeof document!=='undefined') (()=>{
   function publish(){if(!game)return;state=Game.view(game,identity.id);render();links.forEach(({c},id)=>send(c,{type:'state',protocol:PROTOCOL,state:Game.view(game,id)}));}
   function action(fn){if(host&&game){fn();publish();}}
   function submitVote(){if(selected===null)return;if(host)action(()=>{Game.vote(game,identity.id,game.round,selected);if(Game.ready(game))Game.reveal(game);});else send(conn,{type:'vote',round:state.round,choice:selected});}
-  function scores(){const list=el('ul',undefined,'scores');state.players.forEach(p=>{const li=el('li',undefined,'player');li.append(el('strong',p.name+(p.id===identity.id?' · vous':'')),el('small',`${p.score} point${p.score>1?'s':''} · ${p.left?'A quitté':p.connected?(p.voted?'✓ A voté':'En ligne'):'Déconnecté · vote attendu'}`));const dots=el('span',undefined,'dots');dots.setAttribute('aria-hidden','true');for(let i=0;i<5;i++)dots.append(el('span',undefined,'dot'+(i<p.score?' on':'')));li.append(dots);list.append(li);});return list;}
+  function scores(){const list=el('ul',undefined,'scores');state.players.forEach(p=>{const li=el('li',undefined,'player');li.setAttribute('data-voted',String(p.voted&&!p.left));li.setAttribute('data-own',String(p.id===identity.id));li.append(el('strong',p.name),el('small',`${p.id===identity.id?'Vous · ':''}${p.score} point${p.score>1?'s':''} · ${p.left?'A quitté':p.connected?(p.voted?'✓ A voté':'En ligne'):'Déconnecté · vote attendu'}`));const dots=el('span',undefined,'dots');dots.setAttribute('aria-hidden','true');for(let i=0;i<5;i++)dots.append(el('span',undefined,'dot'+(i<p.score?' on':'')));li.append(dots);if(p.voted&&!p.left){const seal=el('span','✓','vote-seal');seal.setAttribute('aria-hidden','true');li.append(seal);}list.append(li);});return list;}
   async function share(){const url=new URL(location.href);url.search='';url.searchParams.set('p',code);try{if(navigator.share)await navigator.share({title:'#DisLeEnHashtag',text:'Rejoins ma partie '+code,url:url.href});else{await navigator.clipboard.writeText(url.href);status('Lien copié !');}}catch(e){if(e.name!=='AbortError')status('Copiez ce lien : '+url.href);}}
   function render(){
     if(!state)return;
     const focusKey=document.activeElement?.dataset?.focus;
     app.replaceChildren();
+    document.body?.setAttribute('data-phase',state.phase);
     const controls=el('div',undefined,'actions');
-    controls.append(button(host?'Quitter et terminer la partie':'Quitter la partie',quit,'secondary'));
-    app.append(controls);
+    const leaveButton=button(host?'Quitter et terminer la partie':'Quitter la partie',quit,'secondary');
+    leaveButton.setAttribute('aria-label',host?'Quitter et terminer la partie pour tous':'Quitter la partie');
+    leaveButton.title=host?'Quitter et terminer la partie pour tous':'Quitter la partie';
+    controls.append(leaveButton);
+    const leaveSlot=$('leave-slot');
+    if(leaveSlot)leaveSlot.replaceChildren(controls);else app.append(controls);
     if(state.phase==='closed'){app.append(el('p','La partie est terminée.','message'));return;}
     if(state.phase==='lobby'){
       const panel=el('section',undefined,'panel hero');panel.append(el('div','TOUT LE MONDE EST LÀ ?','eyebrow'),el('h1','Le salon'),el('p','Numéro de partie'),el('div',code,'code'),button('Partager le lien',share,'secondary'),scores());
@@ -269,11 +276,15 @@ if(typeof document!=='undefined') (()=>{
     }
     const key=code+':'+state.round;if(roundKey!==key){selected=state.ownVote;roundKey=key;}
     const header=el('div',undefined,'gamehead');header.append(el('h1',`Manche ${state.round}`),el('span','Partie '+code,'pill'));app.append(header,scores());
+    if(state.phase==='vote'){
+      const active=state.players.filter(p=>!p.left);
+      app.append(el('p',`${active.filter(p=>p.voted).length}/${active.length} ont voté`,'vote-count'));
+    }
     const grid=el('div',undefined,'playgrid'), figure=el('figure',undefined,'picture');const img=el('img');img.src=`images/image-${String(state.image).padStart(2,'0')}.jpg`;img.alt=`Image ${state.image}`;
     figure.append(el('figcaption','Image '+state.image),img);grid.append(figure);const right=el('section',undefined,'choices');
     if(state.phase==='vote'){
-      const active=state.players.filter(p=>!p.left);right.append(el('h2','Quel hashtag est le meilleur ?'),el('p',`${active.filter(p=>p.voted).length}/${active.length} ont voté`));
-      state.options.forEach((tag,i)=>{const b=button('',()=>{selected=i;render();},'choice',!online&&!host);b.dataset.focus='choice-'+i;b.setAttribute('aria-pressed',String(selected===i));b.append(el('span',String(i+1),'badge'),el('span',tag));right.append(b);});
+      right.append(el('h2','Quel hashtag est le meilleur\u00a0?'));
+      state.options.forEach((tag,i)=>{const b=button('',()=>{selected=i;render();},'choice',!online&&!host);b.dataset.focus='choice-'+i;b.setAttribute('aria-pressed',String(selected===i));b.setAttribute('aria-label',`${i+1}. ${tag}`);b.append(el('span',String(i+1),'badge'),el('span',tag));right.append(b);});
       const b=button(state.ownVote===null?'Valider mon vote':'Changer mon vote',submitVote,'pink',selected===null||selected===state.ownVote||(!host&&!online));b.dataset.focus='submit';right.append(b);
       if(state.ownVote!==null)right.append(el('p',`Vote enregistré : ${state.ownVote+1}. Modifiable jusqu’à la révélation.`,'muted'));
       if(host)right.append(button('Terminer le vote et révéler',()=>action(()=>Game.reveal(game,true)),'secondary'));

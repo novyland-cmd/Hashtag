@@ -1,0 +1,18 @@
+{
+  "generator": "OpenAI image_gen, outil intégré",
+  "reference": "Maquette fournie par l’utilisateur, Cartes sur table",
+  "prompts": [
+    {
+      "name": "felt",
+      "prompt": "Use case: stylized-concept. Asset type: seamless repeating background texture for a mobile board game UI. Reference image is only a STYLE AND MATERIAL REFERENCE, not an edit target. Generate ONLY a close-up flat swatch of the teal-green duck-egg dark emerald felt fabric visible in the supplied board game interface reference. Rich deep teal around #00635d with lighter turquoise fine irregular fibers. Realistic dense soft mottled short felt fibers, tactile fine natural grain, no regular dots, no geometric grid. Flat orthographic top-down, uniformly lit, no vignette, no shadows, no objects, no text, no border, no graphic elements. Seamless tile edge-to-edge material, high detail but small scale fibers. Square image."
+    },
+    {
+      "name": "paper",
+      "prompt": "Use case: stylized-concept. Asset type: seamless repeating ivory cardstock texture for mobile board game UI cards. Reference image is a STYLE AND MATERIAL REFERENCE. Generate ONLY an edge-to-edge flat closeup swatch of the warm cream thick handmade cardboard used for the cards in the supplied reference. Warm pale ivory around #fff0cf. Fine irregular porous paper grain, tiny subtle tan flecks, soft naturally mottled fibers, material subtly aged but clean. Very fine natural texture readable as quality game card stock. Uniform flat lighting, orthographic, no vignette, no shadows, no card outlines, no text, no objects, no borders. Seamless tile, square."
+    },
+    {
+      "name": "wood",
+      "prompt": "Use case: stylized-concept. Asset type: seamless wood-grain texture used inside round score tokens in a mobile board game UI. Reference image is a STYLE AND MATERIAL REFERENCE. Generate ONLY an edge-to-edge flat swatch of warm honey beech wood, like the natural wooden round tokens in the provided board game mockup. Very fine gently wavy horizontal grain lines, golden light caramel and beige wood tones, tiny organic grain variations, matte wood. Uniform flat light, orthographic macro, no knots, no distinct objects, no carved tokens, no text, no borders, no shadow, no perspective. Seamless repeating texture, square."
+    }
+  ]
+}

@@ -14,7 +14,19 @@ Application en français, HTML/CSS/JavaScript vanille sans compilation, pour 3 �
 
 Pour intégrer les hashtags originaux autorisés, remplacer les 75 entrées du tableau puis adapter le bandeau de `index.html` et le commentaire en tête de `script.js`.
 
-## Version 1.4 — Cartes sur table
+## Version 1.5 — matières et composition de la référence
+
+Le design a été rapproché de l’image de référence fournie : feutrine texturée, papier crème grainé, jetons avec grain du bois, logo à doubles contours rouges, rubans découpés, cartes épaisses, grandes cartes de vote et bouton corail. Le compteur précède la photo et les choix se trouvent sous celle-ci, comme dans la maquette. Le bouton « Quitter » est en haut ; son libellé accessible précise que le départ de l’hôte termine la partie pour tous.
+
+Les matières locales sont dans `assets/felt.png`, `assets/paper.png` et `assets/wood.png`. Elles ont été générées avec l’outil intégré de génération d’images à partir de la référence ; les prompts sont conservés dans `assets/materials-prompts.json`. Les petites cartes et le pion décoratifs sont des SVG locaux. Le dossier **`assets/` doit être publié avec les autres fichiers**. Les décorations de marge sont masquées sur petit écran pour préserver l’espace de jeu.
+
+Les polices Lilita One et Bree Serif renforcent le style de la référence, avec des polices de repli. Toutes les commandes et tous les textes restent de vrais éléments HTML, avec focus visible, noms accessibles et choix annoncés par `aria-pressed`. Les coches décoratives des scores sont masquées aux lecteurs d’écran. Les animations respectent la préférence de réduction du mouvement.
+
+La question est « Quel hashtag est le meilleur ? ». Le numéro **Version 1.5 · Cartes sur table** est visible dans le pied de page. Les espaces insécables avant les points d’interrogation empêchent une ponctuation isolée sur mobile. Les règles, le protocole réseau et les 31 JPEG fournis sont conservés. Les hashtags restent provisoires.
+
+Remplacer le contenu du dépôt, y compris `assets/`, puis recharger tous les onglets. Les références CSS/JavaScript portent le numéro de révision `20261129-6` pour renouveler le cache. Consulter les nouveaux contrôles dans `TESTS.md` ; les essais mobiles sont des vues étroites dans le navigateur de test, sans prétendre à un test sur téléphone physique.
+
+## Historique — version 1.4, première intégration
 
 Le style choisi est maintenant intégré à l’application : fond vert feutrine, cartes crème en relief, boutons corail, numéros ronds et pastilles inspirées des jetons en bois. La photo reste entière, dans une carte légèrement inclinée. Les hashtags s’affichent en deux colonnes quand la place le permet, puis une seule sur les écrans les plus étroits.
 
@@ -26,13 +38,13 @@ Après remplacement des fichiers sur GitHub Pages, recharger chaque onglet pour 
 
 Chaque clic sur « Rejoindre » crée un joueur distinct, même si deux onglets démarrent avec le même stockage de session. Pour retrouver une place après rechargement, utiliser « Retrouver la partie ». Une autre page ne peut plus remplacer silencieusement un joueur encore actif. Le moteur attend le troisième vote d’une partie à trois joueurs ; une simple déconnexion ne suffit pas.
 
-Après mise à jour du dépôt, **remplacer tous les fichiers de l’application, fermer les anciennes parties, puis recharger chaque onglet**. Le pied de page doit désormais afficher **Version 1.4 · Cartes sur table**. Les références CSS/JavaScript comportent un numéro de version pour éviter de reprendre un ancien fichier du cache. Les échanges réseau incluent aussi une version de protocole ; des versions incompatibles sont refusées avec un message invitant à recharger.
+Après mise à jour du dépôt, **remplacer tous les fichiers de l’application, fermer les anciennes parties, puis recharger chaque onglet**. Le pied de page doit désormais afficher **Version 1.5 · Cartes sur table**. Les références CSS/JavaScript comportent un numéro de version pour éviter de reprendre un ancien fichier du cache. Les échanges réseau incluent aussi une version de protocole ; des versions incompatibles sont refusées avec un message invitant à recharger.
 
 ## GitHub Pages
 
 1. Déposer **le contenu de ce dossier**, dont `index.html`, `style.css`, `script.js` et `images/`, à la racine du dépôt.
 2. Dans Settings → Pages, publier la branche et le dossier contenant ces fichiers.
-3. Ouvrir l’URL HTTPS générée. Aucun build, compte applicatif, clé API ou installation npm n’est nécessaire.
+3. Ouvrir l’URL HTTPS générée. Aucun build, compte applicatif, clé API ou installation npm n’est nécessaire. Conserver le dossier `assets/` contenant les matières et les décorations.
 4. L’hôte entre son nom, crée le salon, puis partage son lien ou son numéro. Les autres joueurs ouvrent la même application et rejoignent. Le lancement exige 3 joueurs connectés.
 
 Les chemins relatifs fonctionnent aussi quand Pages héberge l’application dans un sous-dossier de dépôt. Les dossiers `tests/` et ce document sont facultatifs pour l’hébergement.

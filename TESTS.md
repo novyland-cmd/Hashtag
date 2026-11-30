@@ -1,5 +1,16 @@
 # Validation — 29 novembre 2026
 
+## Version 1.5 — contrôle actuel
+
+- Trois textures locales créées et intégrées (feutrine, papier et bois), avec les prompts de génération ; deux décorations SVG locales. Les 31 images du jeu sont conservées sans modification.
+- Contrôle visuel de l’accueil, du salon, des scores, du vote, d’un choix sélectionné et de la révélation, avec comparaison à la référence. Le logo, les épaisseurs, les rubans et la composition verticale ont été retravaillés.
+- Les vues mobiles sont obtenues en affichant **la vraie application** dans deux fenêtres iframe de 390 et 335 px. Avec les barres de défilement du navigateur, les largeurs utiles mesurées sont respectivement **375 et 320 px**. `scrollWidth === clientWidth` dans les deux cas : aucun débordement horizontal. La fenêtre d’ordinateur mesure 1265 px, sans débordement non plus. Il ne s’agit pas d’une émulation de Safari iOS ni d’essais sur téléphones physiques.
+- Les choix s’affichent en deux colonnes à la première taille, et une colonne à la plus petite. Les zones tactiles mesurées font au minimum **46 px** de haut (Quitter), les cartes 65 à 72 px, le bouton principal 73 px sur petit écran.
+- Parcours **PeerJS réel** entre trois pages du navigateur de test : hôte dans la vue mobile 375 px, premier invité dans une page large, troisième joueur dans la vue 320 px. Les deux premiers votes laissent la manche ouverte et les choix disponibles au troisième joueur. Son vote déclenche ensuite la révélation ; les deux joueurs de la majorité gagnent 1 point, le troisième reste à zéro.
+- Le client sur page large ne présente aucune erreur console. Le cadre de test mobile a enregistré une erreur `MutationObserver.observe` pendant la navigation de l’iframe ; l’application ne contient pas d’utilisation de MutationObserver et le parcours n’a pas été bloqué. L’origine de ce message du cadre de test n’a pas été attribuée.
+- Une dernière correction d’accessibilité remplace les coches décoratives des scores par des éléments masqués aux lecteurs d’écran et donne un nom explicite à chaque bouton de choix. Le moteur et le scénario multi-onglets sont revérifiés sur ces fichiers finaux.
+- La version 1.5 et les chemins des ressources sont vérifiés avant archivage. L’archive de livraison exclut les cadres temporaires de test.
+
 ## Version 1.4 — thème Cartes sur table
 
 - Le style 2 retenu est implémenté dans les écrans d’accueil, salon, vote, révélation et classement.
