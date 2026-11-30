@@ -1,5 +1,15 @@
 # Validation — 29 novembre 2026
 
+## Version 1.4 — thème Cartes sur table
+
+- Le style 2 retenu est implémenté dans les écrans d’accueil, salon, vote, révélation et classement.
+- Question de vote : « Quel hashtag est le meilleur ? » ; pied de page : « Version 1.4 · Cartes sur table ».
+- Les 16 tests du moteur et le scénario d’interface multi-onglets passent après cette mise à jour. La syntaxe JavaScript est valide.
+- Nouveau parcours réel avec trois onglets connectés par PeerJS : salon, lancement, vote de l’hôte puis du deuxième joueur, attente à 2/3, troisième vote et révélation automatique. Les deux joueurs de la majorité gagnent chacun un point ; le troisième reste à zéro.
+- Contrôle visuel du thème à l’accueil, au vote, à la révélation et du numéro de version en bas de page. Aucun débordement visible ni erreur console dans le parcours testé à une largeur effective de 1265 px.
+- L’émulation demandée à 390 px n’a pas changé la largeur effective du navigateur ; le rendu à cette largeur et sur Safari mobile reste donc à vérifier sur appareil. Le CSS comporte les adaptations à 760 px et 360 px, sans revendiquer une validation visuelle de ces deux tailles.
+- Les JPEG fournis sont conservés à l’identique, vérifiés par SHA-256. Les hashtags restent provisoires.
+
 ## Tests automatisés du moteur — version actuelle
 
 Commande : `node tests/logic.cjs`. **16 tests réussis**, ainsi que `node --check script.js`.

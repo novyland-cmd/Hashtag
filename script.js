@@ -272,7 +272,7 @@ if(typeof document!=='undefined') (()=>{
     const grid=el('div',undefined,'playgrid'), figure=el('figure',undefined,'picture');const img=el('img');img.src=`images/image-${String(state.image).padStart(2,'0')}.jpg`;img.alt=`Image ${state.image}`;
     figure.append(el('figcaption','Image '+state.image),img);grid.append(figure);const right=el('section',undefined,'choices');
     if(state.phase==='vote'){
-      const active=state.players.filter(p=>!p.left);right.append(el('h2','Lequel fait tilt ?'),el('p',`${active.filter(p=>p.voted).length}/${active.length} ont voté`));
+      const active=state.players.filter(p=>!p.left);right.append(el('h2','Quel hashtag est le meilleur ?'),el('p',`${active.filter(p=>p.voted).length}/${active.length} ont voté`));
       state.options.forEach((tag,i)=>{const b=button('',()=>{selected=i;render();},'choice',!online&&!host);b.dataset.focus='choice-'+i;b.setAttribute('aria-pressed',String(selected===i));b.append(el('span',String(i+1),'badge'),el('span',tag));right.append(b);});
       const b=button(state.ownVote===null?'Valider mon vote':'Changer mon vote',submitVote,'pink',selected===null||selected===state.ownVote||(!host&&!online));b.dataset.focus='submit';right.append(b);
       if(state.ownVote!==null)right.append(el('p',`Vote enregistré : ${state.ownVote+1}. Modifiable jusqu’à la révélation.`,'muted'));

@@ -14,11 +14,19 @@ Application en français, HTML/CSS/JavaScript vanille sans compilation, pour 3 �
 
 Pour intégrer les hashtags originaux autorisés, remplacer les 75 entrées du tableau puis adapter le bandeau de `index.html` et le commentaire en tête de `script.js`.
 
-## Version 1.3 — correction des tests dans plusieurs onglets
+## Version 1.4 — Cartes sur table
+
+Le style choisi est maintenant intégré à l’application : fond vert feutrine, cartes crème en relief, boutons corail, numéros ronds et pastilles inspirées des jetons en bois. La photo reste entière, dans une carte légèrement inclinée. Les hashtags s’affichent en deux colonnes quand la place le permet, puis une seule sur les écrans les plus étroits.
+
+La question de vote est **« Quel hashtag est le meilleur ? »**. Le numéro **« Version 1.4 · Cartes sur table »** est affiché en bas de tous les écrans. Les 31 images fournies et les protections de la version précédente sont conservées. Les textures sont dessinées en CSS : aucun nouvel élément externe n’est requis pour ce thème.
+
+Après remplacement des fichiers sur GitHub Pages, recharger chaque onglet pour obtenir le nouveau thème. Le protocole de jeu est inchangé par rapport à la version 1.3 ; le numéro des fichiers CSS/JavaScript a été actualisé pour le cache.
+
+## Identités entre onglets — correction conservée depuis la version 1.3
 
 Chaque clic sur « Rejoindre » crée un joueur distinct, même si deux onglets démarrent avec le même stockage de session. Pour retrouver une place après rechargement, utiliser « Retrouver la partie ». Une autre page ne peut plus remplacer silencieusement un joueur encore actif. Le moteur attend le troisième vote d’une partie à trois joueurs ; une simple déconnexion ne suffit pas.
 
-Après mise à jour du dépôt, **remplacer tous les fichiers de l’application, fermer les anciennes parties, puis recharger chaque onglet**. Le pied de page doit afficher **Version 1.3**. Les références CSS/JavaScript comportent un numéro de version pour éviter de reprendre un ancien fichier du cache. Les échanges réseau incluent aussi une version de protocole ; des versions incompatibles sont refusées avec un message invitant à recharger.
+Après mise à jour du dépôt, **remplacer tous les fichiers de l’application, fermer les anciennes parties, puis recharger chaque onglet**. Le pied de page doit désormais afficher **Version 1.4 · Cartes sur table**. Les références CSS/JavaScript comportent un numéro de version pour éviter de reprendre un ancien fichier du cache. Les échanges réseau incluent aussi une version de protocole ; des versions incompatibles sont refusées avec un message invitant à recharger.
 
 ## GitHub Pages
 
