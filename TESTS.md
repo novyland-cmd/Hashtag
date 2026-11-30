@@ -1,6 +1,30 @@
+# Vérifications — version 1.10
+
+- 48 photos décodées avec succès ; noms exacts référencés dans l’application, JPEG et PNG compris ; SHA-256 identiques aux fichiers de l’archive fournie. Les anciennes cartes `image-xx.jpg` ont été supprimées.
+- 147 hashtags uniques ; trois répétitions supprimées ; les orthographes distinctes `#Oops` et `#Oups` sont conservées.
+- 17 tests du moteur réussis, dont l’épuisement des 48 photos et le remélange des 147 hashtags sans doublon dans une manche.
+- 10 régressions sur les validations et les déconnexions réussies ; scénario simulé complet de trois onglets réussi (confidentialité, dernière validation, reconnexion, exclusion explicite, classement et revanche).
+- Note sous le logo retirée ; numéro de version et révision des ressources mis à jour.
+- Aucun nouvel essai de connexion PeerJS réelle ni de Safari iOS pour cette mise à jour des contenus. Les essais réseau ci-dessous sont historiques.
+
 # Validation — 29 novembre 2026
 
-## Version 1.8 — régressions de présence
+## Version 1.9 — contrôle actuel de la validation
+
+**27 tests réussissent : 17 tests généraux et 10 régressions de validation**, ainsi que les scénarios de transport simulé. Vérification de syntaxe réussie.
+
+Les régressions vérifient : aucune révélation à deux validations sur trois ; choix de carte sans vote réseau ; coupure du troisième avant validation ; retour avant et après exclusion explicite ; coupure au passage à la manche suivante ; retrait limité aux joueurs déconnectés sans vote validé ; conservation des votes reçus ; absence de double point ; maintien du tri, du podium et de la revanche. La simulation de présence silencieuse pendant 21 secondes montre maintenant une attente, puis une continuation décidée par l’hôte. Les tests incluent aussi le cas « un parti, un déconnecté », avec l’action explicite permettant de poursuivre.
+
+**Parcours PeerJS réel entre trois onglets** sur les fichiers finaux :
+
+1. L’hôte et Alice valident. Bob sélectionne une carte mais ne valide pas : le compteur reste 2/3, son bouton Valider est actif et aucun résultat n’est visible.
+2. Bob recharge sa page. L’hôte le voit déconnecté ; la manche reste ouverte à 2/3 et affiche le bouton « Continuer sans les joueurs déconnectés ». Ce bouton n’est pas utilisé pendant ce parcours afin de conserver sa place.
+3. Bob clique sur « Retrouver la partie », sélectionne son choix puis valide. Les résultats sont révélés à ce moment seulement ; les trois votes sont présents et les deux membres de la majorité gagnent un point.
+4. À la manche suivante, le premier clic de l’hôte sur « Terminer le vote et révéler » n’affiche aucun résultat : une confirmation est demandée. « Attendre les validations » laisse la manche ouverte à 0/3.
+
+Le serveur local a dû être relancé avant ce parcours. Aucun essai sur téléphones physiques ou Safari iOS n’est revendiqué. Les sections historiques décrivent des règles antérieures ; la politique de la version 1.9 ci-dessus les remplace.
+
+## Historique — version 1.8
 
 - Le cas « un joueur parti, un déconnecté, tous les actifs ont voté » a été reproduit par un nouveau test sur la version 1.7 : le test échouait, car le joueur déconnecté restait attendu. Il réussit après la correction.
 - **17 tests généraux et 7 nouvelles régressions passent (24 au total)**. Les règles de présence ont été actualisées pour la demande actuelle : seuls les connectés n’ayant pas quitté sont requis. Les tests couvrent le cas mixte, le refus de révéler lorsqu’un actif manque encore, la disparition du dernier joueur attendu, la conservation d’un vote reçu, la reconnexion avant et après révélation et l’absence totale de joueurs actifs.

@@ -38,7 +38,7 @@ function page(initial={}){
   const storage=new Map(Object.entries(initial)),intervals=[];
   const context={document,Peer,Date:TestDate,crypto:{randomUUID},URLSearchParams,URL,location:{search:'',href:'https://example.test/'},navigator:{},window:{addEventListener(){}},sessionStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},setInterval:fn=>intervals.push(fn),setTimeout:(fn,ms)=>{if(ms<=300)defer(fn);return 1;},clearTimeout(){}};
   vm.runInNewContext(source,context);
-  return {app,status,storage,intervals,field(id,value){document.getElementById(id).value=value;},click(text){const b=nodes(app).find(n=>n.tagName==='button'&&n.textContent===text);assert(b,`Bouton absent : ${text}`);assert(!b.disabled,`Bouton désactivé : ${text}`);b.onclick();flush();},create(name){this.field('name',name);nodes(app).find(n=>n.tagName==='form').onsubmit({preventDefault(){}});flush();},join(name,room){this.field('name',name);this.field('code',room);this.click('Rejoindre');},vote(index){const b=nodes(app).filter(n=>n.className==='choice')[index];assert(b&&!b.disabled,'Choix indisponible');b.onclick();this.click('Valider mon vote');},text(){return nodes(app).map(n=>n.textContent).join(' ');}};
+  return {app,status,storage,intervals,field(id,value){document.getElementById(id).value=value;},click(text){const b=nodes(app).find(n=>n.tagName==='button'&&n.textContent===text);assert(b,`Bouton absent : ${text}`);assert(!b.disabled,`Bouton désactivé : ${text}`);b.onclick();flush();},create(name){this.field('name',name);nodes(app).find(n=>n.tagName==='form').onsubmit({preventDefault(){}});flush();},join(name,room){this.field('name',name);this.field('code',room);this.click('Rejoindre');},choose(index){const b=nodes(app).filter(n=>n.className==='choice')[index];assert(b&&!b.disabled,'Choix indisponible');b.onclick();flush();},vote(index){this.choose(index);this.click('Valider mon vote');},text(){return nodes(app).map(n=>n.textContent).join(' ');}};
 }
 const copied={'dlh-identity':JSON.stringify({id:randomUUID(),token:randomUUID()})};
 const host=page();host.create('Hôte');const room=nodes(host.app).find(n=>n.className==='code').textContent;
@@ -48,21 +48,22 @@ assert.notEqual(a.storage.get('dlh-identity'),b.storage.get('dlh-identity'),'Les
 const duplicate=page(Object.fromEntries(a.storage));duplicate.click('Retrouver la partie '+room);assert(duplicate.status.textContent.includes('déjà actif'));assert(host.text().includes('3/8 joueurs connectés'));assert(a.text().includes('Le salon'));
 
 host.click('Lancer la partie');host.vote(0);a.vote(1);
-assert(b.text().includes('2/3 ont voté'));
+assert(b.text().includes('2/3 ont validé leur vote'));
 assert(!b.text().includes('Les votes sont révélés'),'Deux votes ne doivent pas révéler une manche de trois joueurs');
 assert(nodes(b.app).some(n=>n.className==='choice'&&!n.disabled),'Le troisième onglet doit encore pouvoir choisir');
 for(const m of traffic.filter(m=>m.type==='state'&&m.state.phase==='vote')){assert.equal(m.state.votes,undefined);assert.equal(m.state.result,undefined);}
-b.vote(2);assert(b.text().includes('Les votes sont révélés'));assert(host.text().includes('Égalité ou aucun vote'));
+const sentBeforeChoice=traffic.filter(m=>m.type==='vote').length;b.choose(2);assert.equal(traffic.filter(m=>m.type==='vote').length,sentBeforeChoice);assert(host.text().includes('2/3 ont validé leur vote'));assert(!host.text().includes('Les votes sont révélés'));b.click('Valider mon vote');assert(b.text().includes('Les votes sont révélés'));assert(host.text().includes('Égalité ou aucun vote'));
 host.click('Manche suivante');host.vote(0);a.vote(0);
-// La déconnexion du dernier joueur attendu débloque la révélation des actifs.
+// La coupure du troisième joueur ne vaut pas validation de sa réponse.
 // Les deux clients actifs sont créés dans l’ordre Alice puis Bob.
 const activeGuests=[...peers.values()].filter(p=>p.channels.some(c=>c.peer.startsWith('novyland-dlh-')&&c.open));
 assert.equal(activeGuests.length,2);activeGuests[1].destroy();flush();
-assert(host.text().includes('Les votes sont révélés'));
-assert(a.text().includes('Les votes sont révélés'));
-host.click('Manche suivante');host.click('Terminer le vote et révéler');assert(a.text().includes('Les votes sont révélés'));
+assert(!host.text().includes('Les votes sont révélés'));
+assert(host.text().includes('2/3 ont validé leur vote'));
+host.click('Continuer sans les joueurs déconnectés');assert(a.text().includes('Les votes sont révélés'));
+host.click('Manche suivante');host.click('Terminer le vote et révéler');assert(!a.text().includes('Les votes sont révélés'));host.click('Confirmer la révélation');assert(a.text().includes('Les votes sont révélés'));
 host.click('Quitter et terminer la partie');assert(a.status.textContent.includes('partie est terminée'));
-console.log('OK : trois onglets avec stockage copié, 2/3 sans révélation, troisième choix actif, révélation au troisième vote, confidentialité, déconnexion débloquant les actifs, action hôte et fermeture.');
+console.log('OK : trois onglets avec stockage copié, 2/3 sans révélation, troisième choix actif, révélation au troisième vote, confidentialité, coupure sans révélation, exclusion explicite, révélation forcée confirmée et fermeture.');
 
 // Parcours complet jusqu’au podium avec le véritable rendu de l’interface.
 const champion=page();champion.create('Yvon');
@@ -115,12 +116,13 @@ mixedA.join('Alice',mixedRoom);mixedB.join('Bob',mixedRoom);departed.join('Parti
 const offlinePeer=[...peers.values()].at(-1);
 mixedHost.click('Lancer la partie');departed.click('Quitter la partie');
 mixedHost.vote(0);mixedA.vote(0);offlinePeer.destroy();flush();
-assert(mixedHost.text().includes('2/3 ont voté'));
+assert(mixedHost.text().includes('2/4 ont validé leur vote'));
+mixedHost.click('Continuer sans les joueurs déconnectés');assert(mixedHost.text().includes('2/3 ont validé leur vote'));
 assert(!mixedHost.text().includes('Les votes sont révélés'));
 mixedB.vote(1);assert(mixedHost.text().includes('Les votes sont révélés'));
 assert(mixedB.text().includes('Les votes sont révélés'));
 mixedHost.click('Quitter et terminer la partie');
-console.log('OK : départ + déconnexion, compteur 2/3, révélation après le dernier actif.');
+console.log('OK : départ + coupure, décision explicite de continuer, attente de la dernière validation.');
 
 // Une liaison silencieuse reste ouverte : le délai de présence doit aussi débloquer.
 const timeoutHost=page();timeoutHost.create('Hôte délai');
@@ -132,7 +134,9 @@ assert(!timeoutHost.text().includes('Les votes sont révélés'));
 clock+=21000;
 awakePeer.channels.find(c=>c.open).send({type:'ping'});flush();
 timeoutHost.intervals.forEach(fn=>fn());flush();
-assert(timeoutHost.text().includes('Les votes sont révélés'));
-assert(awake.text().includes('Les votes sont révélés'));
+assert(!timeoutHost.text().includes('Les votes sont révélés'));
+assert(!awake.text().includes('Les votes sont révélés'));
+assert(timeoutHost.text().includes('2/3 ont validé leur vote'));
+timeoutHost.click('Continuer sans les joueurs déconnectés');assert(awake.text().includes('Les votes sont révélés'));
 timeoutHost.click('Quitter et terminer la partie');
-console.log('OK : absence de battement détectée, révélation automatique sans nouveau vote.');
+console.log('OK : délai de présence sans révélation prématurée ; continuation décidée par l’hôte.');

@@ -1,24 +1,207 @@
-/* LISTE PROVISOIRE — les 75 hashtags originaux n’ont pas été fournis.
-   Remplacer ce tableau par la liste autorisée avant publication commerciale. */
+// Liste fournie par Yvon Landry, doublons retirés (casse ignorée).
 const HASHTAGS = [
-  '#MêmePasPeur','#LaBelleVie','#Oups','#OnEstBien','#SansFiltre',
-  '#MomentMagique','#ÇaPromet','#QuelTalent','#PasDePanique','#EnModeVacances',
-  '#LaClasse','#CoupDeChance','#DéfiAccepté','#ToutVaBien','#ÀFond',
-  '#PetitePause','#LeGrandSaut','#EspritDéquipe','#MissionImpossible','#TropMignon',
-  '#ÇaDéménage','#BonneAmbiance','#UnPeuPerdu','#IncroyableMaisVrai','#JourDeFête',
-  '#OnImprovisera','#PasVuPasPris','#GrandNimporteQuoi','#CestLaVie','#ObjectifLune',
-  '#DrôleDeJournée','#BesoinDeCafé','#QuelSpectacle','#ViveLeVent','#EnRoute',
-  '#MystèreTotal','#RetourAuxSources','#SilenceÇaTourne','#ÇaVaPiquer','#LeBonMoment',
-  '#ToujoursPlusHaut','#FousRires','#LArtDeRienFaire','#BelleSurprise','#RienÀSignaler',
-  '#ChampionDuMonde','#PresqueParfait','#VivementDemain','#EnPleineNature','#LaBonneÉquipe',
-  '#DrôleDIdée','#ToutEnÉquilibre','#ChacunSonStyle','#QuelleAventure','#OnSeDétend',
-  '#UnAirDeFamille','#DansLesNuages','#ÇaSentLÉté','#MonPetitBonheur','#ÇaPartBien',
-  '#LeSensDuDétail','#SansLimites','#TropFacile','#MinutePapillon','#AuBoutDuMonde',
-  '#PlanB','#AttentionDevant','#JoieDeVivre','#ToutUnProgramme','#QuelCourage',
-  '#CommeUnLundi','#BelleÉnergie','#PasToutCompris','#ÀLaFolie','#FinDuSuspense'
+  "#EpicFail",
+  "#Oops",
+  "#MauvaiseIdée",
+  "#JourSans",
+  "#OnAvaitDitNon",
+  "#TropTard",
+  "#MissionRatée",
+  "#ÇaDevaitArriver",
+  "#Erreur404",
+  "#ToutAllaitBien",
+  "#FailDuJour",
+  "#PasMonMeilleurMoment",
+  "#Malaise",
+  "#embarras",
+  "#Gênant",
+  "#PourquoiJaiFaitÇa",
+  "#SilenceGênant",
+  "#RegardFuyant",
+  "#OnOublieÇa",
+  "#MomentGênant",
+  "#TropVrai",
+  "#Animaux",
+  "#TropMignon",
+  "#CoupDeCœur",
+  "#Bonheur",
+  "#InstantMagique",
+  "#Love",
+  "#SourireGaranti",
+  "#PetitBonheur",
+  "#TropChou",
+  "#FeelGood",
+  "#ÇaFaitDuBien",
+  "#Catastrophe",
+  "#Drame",
+  "#CestLaFin",
+  "#PlusJamais",
+  "#PartiEnVrille",
+  "#Panique",
+  "#Tragédie",
+  "#ChaosTotal",
+  "#RienNeVaPlus",
+  "#CommeUnBoss",
+  "#Legend",
+  "#Respect",
+  "#Ambiance",
+  "#Nature",
+  "#StyleDeVie",
+  "#ConfianceMax",
+  "#Masterclass",
+  "#RegardeMoiÇa",
+  "#JeGère",
+  "#WTF",
+  "#MaisPourquoi",
+  "#Inexplicable",
+  "#OnEnReparleraPlusTard",
+  "#JeComprendsRien",
+  "#QuiAFaitÇa",
+  "#CestLouche",
+  "#UniversParallèle",
+  "#TropArrosé",
+  "#RegretsDuMatin",
+  "#MauvaiseDécision",
+  "#SexyFail",
+  "#PireSouvenir",
+  "#AfterParty",
+  "#Culpabilité",
+  "#UnPeuDeTrop",
+  "#JusteUnVerreDeTrop",
+  "#NuitBlanche",
+  "#CrashMatinal",
+  "#QuoiDeMieux",
+  "#MomentTabou",
+  "#SansFiltre",
+  "#MauvaiseDate",
+  "#MêmePasPeur",
+  "#LaBelleVie",
+  "#Oups",
+  "#OnEstBien",
+  "#MomentMagique",
+  "#ÇaPromet",
+  "#QuelTalent",
+  "#PasDePanique",
+  "#EnModeVacances",
+  "#LaClasse",
+  "#CoupDeChance",
+  "#DéfiAccepté",
+  "#ToutVaBien",
+  "#ÀFond",
+  "#PetitePause",
+  "#LeGrandSaut",
+  "#EspritDéquipe",
+  "#MissionImpossible",
+  "#ÇaDéménage",
+  "#BonneAmbiance",
+  "#UnPeuPerdu",
+  "#IncroyableMaisVrai",
+  "#JourDeFête",
+  "#OnImprovisera",
+  "#PasVuPasPris",
+  "#GrandNimporteQuoi",
+  "#CestLaVie",
+  "#ObjectifLune",
+  "#DrôleDeJournée",
+  "#BesoinDeCafé",
+  "#QuelSpectacle",
+  "#ViveLeVent",
+  "#EnRoute",
+  "#MystèreTotal",
+  "#RetourAuxSources",
+  "#SilenceÇaTourne",
+  "#ÇaVaPiquer",
+  "#LeBonMoment",
+  "#ToujoursPlusHaut",
+  "#FousRires",
+  "#LArtDeRienFaire",
+  "#BelleSurprise",
+  "#RienÀSignaler",
+  "#ChampionDuMonde",
+  "#PresqueParfait",
+  "#VivementDemain",
+  "#EnPleineNature",
+  "#LaBonneÉquipe",
+  "#DrôleDIdée",
+  "#ToutEnÉquilibre",
+  "#ChacunSonStyle",
+  "#QuelleAventure",
+  "#OnSeDétend",
+  "#UnAirDeFamille",
+  "#DansLesNuages",
+  "#ÇaSentLÉté",
+  "#MonPetitBonheur",
+  "#ÇaPartBien",
+  "#LeSensDuDétail",
+  "#SansLimites",
+  "#TropFacile",
+  "#MinutePapillon",
+  "#AuBoutDuMonde",
+  "#PlanB",
+  "#AttentionDevant",
+  "#JoieDeVivre",
+  "#ToutUnProgramme",
+  "#QuelCourage",
+  "#CommeUnLundi",
+  "#BelleÉnergie",
+  "#PasToutCompris",
+  "#ÀLaFolie",
+  "#FinDuSuspense"
 ];
 
-const PROTOCOL = 'dlh-20261130-2';
+// Noms exacts de l’archive : casse et extensions conservées pour GitHub Pages.
+const IMAGE_FILES = [
+  "images/Image-01.jpg",
+  "images/Image-02.jpg",
+  "images/Image-03.jpg",
+  "images/Image-04.jpg",
+  "images/Image-05.jpg",
+  "images/Image-06.jpg",
+  "images/Image-07.jpg",
+  "images/Image-08.jpg",
+  "images/Image-09.jpg",
+  "images/Image-10.jpg",
+  "images/Image-11.jpg",
+  "images/Image-12.jpg",
+  "images/Image-13.jpg",
+  "images/Image-14.jpg",
+  "images/Image-15.jpg",
+  "images/Image-16.jpg",
+  "images/Image-17.jpg",
+  "images/Image-18.jpg",
+  "images/Image-19.jpg",
+  "images/Image-20.jpg",
+  "images/Image-21.jpg",
+  "images/Image-22.jpg",
+  "images/Image-23.jpg",
+  "images/Image-24.jpg",
+  "images/Image-25.jpg",
+  "images/Image-26.jpg",
+  "images/Image-27.jpg",
+  "images/Image-28.jpg",
+  "images/Image-29.jpg",
+  "images/Image-30.jpg",
+  "images/Image-31.PNG",
+  "images/Image-32.PNG",
+  "images/Image-33.PNG",
+  "images/Image-34.PNG",
+  "images/Image-35.PNG",
+  "images/Image-36.PNG",
+  "images/Image-37.PNG",
+  "images/Image-38.PNG",
+  "images/Image-39.PNG",
+  "images/Image-40.PNG",
+  "images/Image-41.PNG",
+  "images/Image-42.PNG",
+  "images/Image-43.PNG",
+  "images/Image-44.PNG",
+  "images/Image-45.PNG",
+  "images/Image-46.PNG",
+  "images/Image-47.PNG",
+  "images/Image-48.PNG"
+];
+
+const PROTOCOL = 'dlh-20261130-4';
 
 // Moteur indépendant du navigateur, également utilisé par les tests Node.
 const Game = (() => {
@@ -45,7 +228,7 @@ const Game = (() => {
   }
   function create(id, name, token) {
     return { phase:'lobby', round:0, players:[{id,name,token,score:0,connected:true}],
-      votes:{}, images:new Deck(Array.from({length:31},(_,i)=>i+1)), tags:new Deck(HASHTAGS), winner:null };
+      votes:{}, participantIds:[], excludedIds:[], images:new Deck(IMAGE_FILES.map((_,i)=>i+1)), tags:new Deck(HASHTAGS), winner:null };
   }
   function join(g,id,name,token) {
     if(g.phase==='closed') return 'L’hôte a quitté : la partie est terminée.';
@@ -53,7 +236,11 @@ const Game = (() => {
     if (existing) {
       if (existing.token!==token) return 'Identité de joueur invalide.';
       if(existing.left&&g.phase!=='lobby') return 'Vous avez quitté cette partie.';
-      existing.left=false; existing.connected=true; return null;
+      existing.left=false; existing.connected=true;
+      // Un inscrit qui revient peut participer, sauf si l’hôte a explicitement
+      // décidé de continuer sans lui pour cette manche.
+      if(g.phase==='vote'&&!g.participantIds.includes(id)&&!g.excludedIds.includes(id))g.participantIds.push(id);
+      return null;
     }
     if(g.phase!=='lobby') return 'Partie déjà commencée.';
     if(g.players.filter(p=>!p.left).length>=8) return 'Partie complète (8 joueurs).';
@@ -63,18 +250,24 @@ const Game = (() => {
     if(g.phase==='lobby' && activePlayers(g.players).length<3) return false;
     if(!['lobby','reveal'].includes(g.phase) || g.winner) return false;
     g.round++; g.image=g.images.draw(1)[0]; g.options=g.tags.draw(6);
-    g.votes={}; g.result=null; g.phase='vote'; return true;
+    g.votes={}; g.participantIds=g.players.filter(p=>!p.left).map(p=>p.id); g.excludedIds=[]; g.result=null; g.phase='vote'; return true;
   }
   function vote(g,id,round,choice) {
     if(g.phase!=='vote'||round!==g.round||!Number.isInteger(choice)||choice<0||choice>5) return false;
-    if(!g.players.some(p=>p.id===id&&p.connected&&!p.left)) return false;
+    if(!g.participantIds.includes(id)||!g.players.some(p=>p.id===id&&p.connected&&!p.left)) return false;
     g.votes[id]=choice; return true;
   }
-  // Le compteur et la révélation partagent exactement la même définition.
+  // La présence réseau et les votes attendus sont deux informations distinctes.
   function activePlayers(players) { return players.filter(p=>p.connected&&!p.left); }
   function ready(g) {
-    const active=activePlayers(g.players);
-    return g.phase==='vote' && active.length>0 && active.every(p=>Number.isInteger(g.votes[p.id]));
+    const expected=g.players.filter(p=>!p.left&&g.participantIds.includes(p.id));
+    return g.phase==='vote' && expected.length>0 && expected.every(p=>Number.isInteger(g.votes[p.id]));
+  }
+  function skipDisconnected(g) {
+    if(g.phase!=='vote')return 0;
+    const skipped=g.players.filter(p=>!p.left&&!p.connected&&g.participantIds.includes(p.id)&&!Number.isInteger(g.votes[p.id]));
+    skipped.forEach(p=>{g.participantIds=g.participantIds.filter(id=>id!==p.id);g.excludedIds.push(p.id);});
+    return skipped.length;
   }
   function reveal(g,forced=false) {
     // Sécurité centrale : seul le bouton explicite de l’hôte peut forcer.
@@ -94,6 +287,7 @@ const Game = (() => {
     if(!p||p.left||g.phase==='closed') return false;
     if(id===g.players[0].id) { close(g); return true; }
     p.left=true; p.connected=false;
+    g.participantIds=g.participantIds.filter(pid=>pid!==id);
     // Un départ volontaire retire le vote encore secret. Les résultats déjà
     // révélés restent un historique cohérent, avec le nom du joueur parti.
     if(['lobby','vote'].includes(g.phase)) delete g.votes[id];
@@ -114,14 +308,14 @@ const Game = (() => {
   function view(g,id) {
     // Liste blanche : aucun jeton ni paquet ni vote d’autrui pendant le vote.
     const v={phase:g.phase,round:g.round,image:g.image,options:g.options,
-      players:g.players.map(p=>({id:p.id,name:p.name,score:p.score,connected:p.connected,left:!!p.left,voted:Number.isInteger(g.votes[p.id])})),
+      players:g.players.map(p=>({id:p.id,name:p.name,score:p.score,connected:p.connected,left:!!p.left,expected:g.participantIds.includes(p.id),voted:Number.isInteger(g.votes[p.id])})),
       ownVote:g.votes[id]??null,winner:g.winner};
     if(['reveal','end'].includes(g.phase)) {v.votes={...g.votes};v.result=g.result;}
     return v;
   }
-  return {Deck,create,join,next,vote,ready,reveal,view,leave,close,ranking,activePlayers};
+  return {Deck,create,join,next,vote,ready,reveal,view,leave,close,ranking,activePlayers,skipDisconnected};
 })();
-if(typeof module!=='undefined') module.exports={Game,HASHTAGS,PROTOCOL};
+if(typeof module!=='undefined') module.exports={Game,HASHTAGS,IMAGE_FILES,PROTOCOL};
 
 if(typeof document!=='undefined') (()=>{
   'use strict';
@@ -145,7 +339,7 @@ if(typeof document!=='undefined') (()=>{
   }
   let peer=null, conn=null, game=null, state=null, host=false, code='', name=read('dlh-name')||'';
   let selected=null, roundKey='', retryTimer=null, connecting=false, lastHost=0, online=false, fatal=false;
-  let hostSeenAt=0, exiting=false;
+  let hostSeenAt=0, exiting=false, hostRevealArmed=false;
   const links=new Map(), pending=new Set();
   function status(s){if($('status').textContent!==s)$('status').textContent=s;}
   function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;}
@@ -157,7 +351,7 @@ if(typeof document!=='undefined') (()=>{
     fatal=true; exiting=false; online=false; connecting=false;
     clearTimeout(retryTimer); const oldPeer=peer;peer=null;conn=null;
     links.clear();pending.clear();game=null;state=null;code='';host=false;
-    selected=null;roundKey='';hostSeenAt=0;save('dlh-room','');
+    selected=null;roundKey='';hostSeenAt=0;hostRevealArmed=false;save('dlh-room','');
     oldPeer?.destroy();home();status(message);
   }
   function quit() {
@@ -258,8 +452,8 @@ if(typeof document!=='undefined') (()=>{
   }
   function scheduleRetry(){clearTimeout(retryTimer);if(fatal||host)return;retryTimer=setTimeout(()=>{if(peer?.open)connectHost();else joinRoom(code);},2500);}
   function publish(){if(!game)return;
-    // Réévaluer aussi après une fermeture de canal ou un délai de présence,
-    // même si aucun nouveau vote n’arrive pour déclencher ce contrôle.
+    // Une coupure ne modifie jamais la liste des votes attendus. Seules les
+    // validations, les départs volontaires et les décisions de l’hôte la règlent.
     if(Game.ready(game))Game.reveal(game);
     state=Game.view(game,identity.id);render();links.forEach(({c},id)=>send(c,{type:'state',protocol:PROTOCOL,state:Game.view(game,id)}));}
   function action(fn){if(host&&game){fn();publish();}}
@@ -278,7 +472,7 @@ if(typeof document!=='undefined') (()=>{
       const points=el('small',`${p.score} point${p.score>1?'s':''}`,'player-points');
       const statusText=p.left?'A quitté':p.connected?(p.voted?'A voté':'En ligne'):'Déconnecté';
       const presence=el('small',statusText,'player-status');
-      presence.title=!p.connected&&!p.left?'Déconnecté · vote attendu':statusText;
+      presence.title=!p.connected&&!p.left?(p.expected&&!p.voted?'Déconnecté · validation toujours attendue':'Déconnecté'):statusText;
       summary.append(name,points,presence);
       const dots=el('span',undefined,'dots');dots.setAttribute('aria-hidden','true');
       for(let i=0;i<5;i++)dots.append(el('span',undefined,'dot'+(i<p.score?' on':'')));
@@ -320,7 +514,7 @@ if(typeof document!=='undefined') (()=>{
     if(host)panel.append(button('Rejouer avec les mêmes joueurs',()=>action(()=>{
       game.players=game.players.filter(p=>!p.left);game.players.forEach(p=>p.score=0);
       game.winner=null;game.phase='lobby';game.round=0;game.votes={};
-      game.images=new Game.Deck(Array.from({length:31},(_,i)=>i+1));game.tags=new Game.Deck(HASHTAGS);
+      game.images=new Game.Deck(IMAGE_FILES.map((_,i)=>i+1));game.tags=new Game.Deck(HASHTAGS);
     })));
     return panel;
   }
@@ -345,20 +539,31 @@ if(typeof document!=='undefined') (()=>{
       app.append(panel);return;
     }
     if(state.phase==='end'){app.append(victoryScreen());return;}
-    const key=code+':'+state.round;if(roundKey!==key){selected=state.ownVote;roundKey=key;}
+    const key=code+':'+state.round;if(roundKey!==key){selected=state.ownVote;roundKey=key;hostRevealArmed=false;}
     const header=el('div',undefined,'gamehead');header.append(el('h1',`Manche ${state.round}`),el('span','Partie '+code,'pill'));app.append(header,scores());
     if(state.phase==='vote'){
-      const active=Game.activePlayers(state.players);
-      app.append(el('p',`${active.filter(p=>p.voted).length}/${active.length} ont voté`,'vote-count'));
+      const expected=state.players.filter(p=>p.expected&&!p.left);
+      app.append(el('p',`${expected.filter(p=>p.voted).length}/${expected.length} ont validé leur vote`,'vote-count'));
     }
-    const grid=el('div',undefined,'playgrid'), figure=el('figure',undefined,'picture');const img=el('img');img.src=`images/image-${String(state.image).padStart(2,'0')}.jpg`;img.alt=`Image ${state.image}`;
+    const grid=el('div',undefined,'playgrid'), figure=el('figure',undefined,'picture');const img=el('img');img.src=IMAGE_FILES[state.image-1];img.alt=`Image ${state.image}`;
     figure.append(el('figcaption','Image '+state.image),img);grid.append(figure);const right=el('section',undefined,'choices');
     if(state.phase==='vote'){
       right.append(el('h2','Quel hashtag est le meilleur\u00a0?'));
-      state.options.forEach((tag,i)=>{const b=button('',()=>{selected=i;render();},'choice',!online&&!host);b.dataset.focus='choice-'+i;b.setAttribute('aria-pressed',String(selected===i));b.setAttribute('aria-label',`${i+1}. ${tag}`);b.append(el('span',String(i+1),'badge'),el('span',tag));right.append(b);});
-      const b=button(state.ownVote===null?'Valider mon vote':'Changer mon vote',submitVote,'pink',selected===null||selected===state.ownVote||(!host&&!online));b.dataset.focus='submit';right.append(b);
+      state.options.forEach((tag,i)=>{const b=button('',()=>{selected=i;render();},'choice',(!online&&!host)||!state.players.some(p=>p.id===identity.id&&p.expected));b.dataset.focus='choice-'+i;b.setAttribute('aria-pressed',String(selected===i));b.setAttribute('aria-label',`${i+1}. ${tag}`);b.append(el('span',String(i+1),'badge'),el('span',tag));right.append(b);});
+      const b=button(state.ownVote===null?'Valider mon vote':'Changer mon vote',submitVote,'pink',selected===null||selected===state.ownVote||(!host&&!online)||!state.players.some(p=>p.id===identity.id&&p.expected));b.dataset.focus='submit';right.append(b);
+      const me=state.players.find(p=>p.id===identity.id);
+      if(me&&!me.expected)right.append(el('p','Cette manche continue sans vous. Vous pourrez participer à la prochaine.','message'));
       if(state.ownVote!==null)right.append(el('p',`Vote enregistré : ${state.ownVote+1}. Modifiable jusqu’à la révélation.`,'muted'));
-      if(host)right.append(button('Terminer le vote et révéler',()=>action(()=>Game.reveal(game,true)),'secondary'));
+      const waiting=state.players.filter(p=>p.expected&&!p.left&&!p.connected&&!p.voted);
+      if(waiting.length){
+        right.append(el('p',`Validation attendue : ${waiting.map(p=>p.name).join(', ')}. Une déconnexion ne valide pas un vote.`,'message'));
+        if(host)right.append(button('Continuer sans les joueurs déconnectés',()=>action(()=>Game.skipDisconnected(game)),'secondary'));
+      }
+      if(host){
+        if(hostRevealArmed){
+          right.append(el('p','Des votes peuvent manquer. Confirmez-vous la révélation immédiate ?','message'),button('Confirmer la révélation',()=>action(()=>{hostRevealArmed=false;Game.reveal(game,true);}),'secondary'),button('Attendre les validations',()=>{hostRevealArmed=false;render();},'secondary'));
+        }else right.append(button('Terminer le vote et révéler',()=>{hostRevealArmed=true;render();},'secondary'));
+      }
     }else{
       const winning=state.result.winning;
       right.append(el('h2','Les votes sont révélés'),el('p',winning===null?'Égalité ou aucun vote : personne ne marque.':`${state.options[winning]} remporte la manche ! +1 pour ses votants.`,'message'));

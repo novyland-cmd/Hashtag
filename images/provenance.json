@@ -1,0 +1,342 @@
+{
+  "source": "Images.zip fourni par Yvon Landry",
+  "count": 48,
+  "files": [
+    {
+      "file": "Image-01.jpg",
+      "source": "Images/Image-01.jpg",
+      "width": 1024,
+      "height": 559,
+      "sha256": "40e89d5c65904ecbdba40a0545ca0362a14d44a3b8fe0195cdf5818e31ed631c"
+    },
+    {
+      "file": "Image-02.jpg",
+      "source": "Images/Image-02.jpg",
+      "width": 1024,
+      "height": 559,
+      "sha256": "37fb1a56b7786c3ee9fc2f2e2934ba62b72004d325dff1a0a5871d8d103868e2"
+    },
+    {
+      "file": "Image-03.jpg",
+      "source": "Images/Image-03.jpg",
+      "width": 1024,
+      "height": 559,
+      "sha256": "fdb8c2f908c95b5268c226c6486f0fd7e6f1c4b14786679774dbaaf5cae24843"
+    },
+    {
+      "file": "Image-04.jpg",
+      "source": "Images/Image-04.jpg",
+      "width": 1024,
+      "height": 559,
+      "sha256": "cfa8d1e0753aa6aab3df27ae12ccfd3b41639ac8a8fed36c9603feee06fba4b8"
+    },
+    {
+      "file": "Image-05.jpg",
+      "source": "Images/Image-05.jpg",
+      "width": 1024,
+      "height": 559,
+      "sha256": "38a85561176a26c38c3f8fd262d59da9a83c817ddba5e32d5daf7e4c19627b5e"
+    },
+    {
+      "file": "Image-06.jpg",
+      "source": "Images/Image-06.jpg",
+      "width": 1024,
+      "height": 559,
+      "sha256": "53d08ff4000bae2378adbd0042cc95fb608ce63fb1ab9e7541a1c4e44b27784d"
+    },
+    {
+      "file": "Image-07.jpg",
+      "source": "Images/Image-07.jpg",
+      "width": 1024,
+      "height": 559,
+      "sha256": "55f4581ab218038afdf6bb23db328a0746942858cc6c0d166c5de973443c5c77"
+    },
+    {
+      "file": "Image-08.jpg",
+      "source": "Images/Image-08.jpg",
+      "width": 1024,
+      "height": 559,
+      "sha256": "cd02595c29c92e5a3beef431f239f45de4d3bfa64364b5616d3dc7b122f0f4fb"
+    },
+    {
+      "file": "Image-09.jpg",
+      "source": "Images/Image-09.jpg",
+      "width": 1024,
+      "height": 559,
+      "sha256": "bdebc4a5681e2f3274475df368864528dddc01af3837ca0a9cfea53aa87b36b9"
+    },
+    {
+      "file": "Image-10.jpg",
+      "source": "Images/Image-10.jpg",
+      "width": 1024,
+      "height": 559,
+      "sha256": "ef0196948f750866ac1e8063d0efc4e4d60955831c04be74b58d85805b7447ca"
+    },
+    {
+      "file": "Image-11.jpg",
+      "source": "Images/Image-11.jpg",
+      "width": 1024,
+      "height": 559,
+      "sha256": "d584e07a2f9e5c58763db2cb716c39d9a2e99190b3e2611cd9d5557ab7e202f2"
+    },
+    {
+      "file": "Image-12.jpg",
+      "source": "Images/Image-12.jpg",
+      "width": 1024,
+      "height": 559,
+      "sha256": "babd61b2f0209e2ed72ce60d8a93b6b5a89657362f6b95b698d8577f6eeacef7"
+    },
+    {
+      "file": "Image-13.jpg",
+      "source": "Images/Image-13.jpg",
+      "width": 1024,
+      "height": 559,
+      "sha256": "e7adab6b1185e2fc91419572239fd85ba0428c34037e23d5a6480049b268f805"
+    },
+    {
+      "file": "Image-14.jpg",
+      "source": "Images/Image-14.jpg",
+      "width": 1024,
+      "height": 559,
+      "sha256": "c3c3c824e9dc2fced9870b4c0b42f8dbbea90538638922b4f4c1469863d3be7e"
+    },
+    {
+      "file": "Image-15.jpg",
+      "source": "Images/Image-15.jpg",
+      "width": 1024,
+      "height": 559,
+      "sha256": "9a7712c1f75a4330c78739c6058a1976c78f7a8006111d76ef8aadea1cb4c533"
+    },
+    {
+      "file": "Image-16.jpg",
+      "source": "Images/Image-16.jpg",
+      "width": 1024,
+      "height": 559,
+      "sha256": "e5a70ad8b9a629611256562412bb4944450d34850c00cad2ee04ea6e1c17369e"
+    },
+    {
+      "file": "Image-17.jpg",
+      "source": "Images/Image-17.jpg",
+      "width": 1024,
+      "height": 559,
+      "sha256": "f8577eb23f3ab4cbbe21a0c9b8292e0fa40eb1a4df4191d1e2984d0f21d86f35"
+    },
+    {
+      "file": "Image-18.jpg",
+      "source": "Images/Image-18.jpg",
+      "width": 1024,
+      "height": 559,
+      "sha256": "4bcc681b2df73a6239d132da4d74958236f5f39db866a5c733cc7622fe123dc3"
+    },
+    {
+      "file": "Image-19.jpg",
+      "source": "Images/Image-19.jpg",
+      "width": 1024,
+      "height": 559,
+      "sha256": "102aa04224b9fe583d41e16b0fc555467b36c6d6c694475b3ccf3aa72810acd4"
+    },
+    {
+      "file": "Image-20.jpg",
+      "source": "Images/Image-20.jpg",
+      "width": 1024,
+      "height": 559,
+      "sha256": "d9fb7e87342e332809fd560985f407cc0dcc6b72f0791f297f9c77bcebe59ebc"
+    },
+    {
+      "file": "Image-21.jpg",
+      "source": "Images/Image-21.jpg",
+      "width": 1024,
+      "height": 559,
+      "sha256": "8b6b269e9648b902968466be8adda3bbbc2675a54f2d995996642992996b3fb3"
+    },
+    {
+      "file": "Image-22.jpg",
+      "source": "Images/Image-22.jpg",
+      "width": 1024,
+      "height": 559,
+      "sha256": "59be78ec8c015c3c4e01f117775871b73d243afaf0d9897ae0428bcef4b16929"
+    },
+    {
+      "file": "Image-23.jpg",
+      "source": "Images/Image-23.jpg",
+      "width": 1024,
+      "height": 559,
+      "sha256": "7f40c6d74b6b05b1ea46692cb1e4505ca496c3d7624269ad842f4bf2ec583556"
+    },
+    {
+      "file": "Image-24.jpg",
+      "source": "Images/Image-24.jpg",
+      "width": 1024,
+      "height": 559,
+      "sha256": "5eed19d426e995bf7db34f2a4d12e210f920886a380df9d0a3fe8600d26da9ae"
+    },
+    {
+      "file": "Image-25.jpg",
+      "source": "Images/Image-25.jpg",
+      "width": 1024,
+      "height": 559,
+      "sha256": "397a225ad8d31c6eb8f6333653dd20015e8e3d8b7d82363dbe8a7465d176d86d"
+    },
+    {
+      "file": "Image-26.jpg",
+      "source": "Images/Image-26.jpg",
+      "width": 1024,
+      "height": 559,
+      "sha256": "ec5ed96767b091a5073304a59e447d9cc5beec8b100e6a805c09c9fc5c41f125"
+    },
+    {
+      "file": "Image-27.jpg",
+      "source": "Images/Image-27.jpg",
+      "width": 1024,
+      "height": 559,
+      "sha256": "e2f4bc5be4209a047df6d0a6f19c90bf844b1fc50e93cec7fcfb52d921e35348"
+    },
+    {
+      "file": "Image-28.jpg",
+      "source": "Images/Image-28.jpg",
+      "width": 1024,
+      "height": 559,
+      "sha256": "92c12a5442e6b3d1fcca24be4be2ce02255a79dbabfd1fe03df16bb952650fcb"
+    },
+    {
+      "file": "Image-29.jpg",
+      "source": "Images/Image-29.jpg",
+      "width": 1024,
+      "height": 559,
+      "sha256": "9907cc18879779ce2f5fa73792fd1dfd576242b77bae8fcf88c2dfaf75fa8d1a"
+    },
+    {
+      "file": "Image-30.jpg",
+      "source": "Images/Image-30.jpg",
+      "width": 1024,
+      "height": 559,
+      "sha256": "8af400e9cf7fa16d3aebcf48ce12b810e90f190d5d626687f2a92c7fd8c43f8f"
+    },
+    {
+      "file": "Image-31.PNG",
+      "source": "Images/Image-31.PNG",
+      "width": 1671,
+      "height": 941,
+      "sha256": "d0d0c35a0e10e96d759ebdfe9faf64a2a67d83989d5921c690fef9b0072dca71"
+    },
+    {
+      "file": "Image-32.PNG",
+      "source": "Images/Image-32.PNG",
+      "width": 1672,
+      "height": 941,
+      "sha256": "d10397b3950c3a79619ee5443a36ff3a4388d5dc5404b94cdeb1d95e11b7fc7f"
+    },
+    {
+      "file": "Image-33.PNG",
+      "source": "Images/Image-33.PNG",
+      "width": 1672,
+      "height": 941,
+      "sha256": "db228af2e17cff799b417be14e4fb240bb43f23d15a00967413e276a1e086475"
+    },
+    {
+      "file": "Image-34.PNG",
+      "source": "Images/Image-34.PNG",
+      "width": 1672,
+      "height": 941,
+      "sha256": "50c37572138e23036f52f72428f6c69bd4d38e2362ec1690961baba29d10d1be"
+    },
+    {
+      "file": "Image-35.PNG",
+      "source": "Images/Image-35.PNG",
+      "width": 1672,
+      "height": 941,
+      "sha256": "365b4475148a02d771cc22964083fc894171612dd6969fa50d8b94382055087b"
+    },
+    {
+      "file": "Image-36.PNG",
+      "source": "Images/Image-36.PNG",
+      "width": 1672,
+      "height": 941,
+      "sha256": "b1ce6ca1d3b8ff23dd8c3784055e984211675dc86291bded5684344472bf5ced"
+    },
+    {
+      "file": "Image-37.PNG",
+      "source": "Images/Image-37.PNG",
+      "width": 1672,
+      "height": 941,
+      "sha256": "128039e798271ca221f24febe01f0dd8d832096800356824856977bee235cc95"
+    },
+    {
+      "file": "Image-38.PNG",
+      "source": "Images/Image-38.PNG",
+      "width": 1672,
+      "height": 941,
+      "sha256": "861f68164e87ca85493b317fbee085a8df1190c5a1bc81add7de8b0aaf433033"
+    },
+    {
+      "file": "Image-39.PNG",
+      "source": "Images/Image-39.PNG",
+      "width": 1672,
+      "height": 941,
+      "sha256": "60acf950792c506985b2277e0fadab709c2eb33415154a3a6b045638c6d95891"
+    },
+    {
+      "file": "Image-40.PNG",
+      "source": "Images/Image-40.PNG",
+      "width": 1672,
+      "height": 941,
+      "sha256": "5ad880ca8202f8bbdf02cd0742908732ca9e1cf8b1de8fe1e68b0796e3c4302c"
+    },
+    {
+      "file": "Image-41.PNG",
+      "source": "Images/Image-41.PNG",
+      "width": 1672,
+      "height": 941,
+      "sha256": "47cbea07b22b620cfd2f60ec51de90484fcabc1d23bc5581cb05a55ca9d74cf0"
+    },
+    {
+      "file": "Image-42.PNG",
+      "source": "Images/Image-42.PNG",
+      "width": 1672,
+      "height": 941,
+      "sha256": "e838b0d49b7a65e65196da4161e7796fb8c8b5c2c5919d256fdf725e8f224ee7"
+    },
+    {
+      "file": "Image-43.PNG",
+      "source": "Images/Image-43.PNG",
+      "width": 1670,
+      "height": 942,
+      "sha256": "bcb171d672af5d6c64e19004d050f1d8e0f39a5e3ee5ca5072ff089b3748d5df"
+    },
+    {
+      "file": "Image-44.PNG",
+      "source": "Images/Image-44.PNG",
+      "width": 1672,
+      "height": 941,
+      "sha256": "b046469c060d34089aefe3783402cc8670bbde789dc2719c4442315a9a767b91"
+    },
+    {
+      "file": "Image-45.PNG",
+      "source": "Images/Image-45.PNG",
+      "width": 1670,
+      "height": 941,
+      "sha256": "10151114c81e142bc1c82bca42829a5535bfbc2fac308b4bb2be4ebd05db0a26"
+    },
+    {
+      "file": "Image-46.PNG",
+      "source": "Images/Image-46.PNG",
+      "width": 1671,
+      "height": 941,
+      "sha256": "0f179682f31bf35e21ff7aca4d0c8fb932a4c4db61a7b884af815bcb4c5270f9"
+    },
+    {
+      "file": "Image-47.PNG",
+      "source": "Images/Image-47.PNG",
+      "width": 1672,
+      "height": 941,
+      "sha256": "b285615258ca24f64235788719f8cc44776b53138d13b3a9ff3423cd7a586b94"
+    },
+    {
+      "file": "Image-48.PNG",
+      "source": "Images/Image-48.PNG",
+      "width": 1671,
+      "height": 941,
+      "sha256": "a8fbade48314daa518f043597f86efb2d53844354ccce4b85347dfe0e6e5b98b"
+    }
+  ]
+}

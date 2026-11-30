@@ -2,19 +2,31 @@
 
 Application en français, HTML/CSS/JavaScript vanille sans compilation, pour 3 à 8 joueurs. Jeu de Yvon Landry · NovyLand Games.
 
-## État des contenus
+## Version 1.10 — photos et hashtags fournis
 
-**Les 31 images fournies dans `Images.zip` sont maintenant intégrées. Les 75 hashtags originaux restent manquants.**
+- 48 photos de la nouvelle archive `Images.zip` sont intégrées sans recompression : `Image-01.jpg` à `Image-30.jpg`, puis `Image-31.PNG` à `Image-48.PNG`. La casse des noms est conservée et référencée explicitement dans `IMAGE_FILES` pour GitHub Pages.
+- Les anciennes photos sont remplacées. Les 48 cartes sont tirées sans répétition jusqu’à épuisement, puis le paquet est remélangé, y compris lors d’une revanche.
+- 147 hashtags uniques issus de la liste fournie sont dans `HASHTAGS`, en haut de `script.js`. Les répétitions de `#TropTard`, `#SansFiltre` et `#TropMignon` ont été supprimées. `#Oops` et `#Oups` sont conservés : leur orthographe est différente.
+- La note sur les images et les hashtags sous le logo est supprimée.
+- Les données des images sont inchangées, contrôlées par SHA-256. `images/provenance.json` décrit les fichiers actuels et leurs dimensions. Les métadonnées techniques macOS de l’archive sont ignorées.
+- Les règles de validation, les reconnexions et la confidentialité de la version 1.9 restent en vigueur.
 
-- Les 31 JPEG de l’archive, `unnamed-2.jpg` à `unnamed-32.jpg`, remplacent toutes les images provisoires. Ils ont été copiés sans modification ni recompression, dans l’ordre numérique, sous les noms `images/image-01.jpg` à `images/image-31.jpg`. Le premier fichier source porte le numéro 2 ; aucun fichier n’est manquant par rapport aux 31 images attendues.
-- `images/provenance.json` donne la correspondance exacte, les dimensions et l’empreinte SHA-256 de chaque fichier.
-- Le PDF supplémentaire `unnamed-32.pdf` et les fichiers techniques `__MACOSX` ne sont pas utilisés par l’application. Les JPEG suffisent aux 31 cartes ; l’archive source reste inchangée.
-- `HASHTAGS`, tout en haut de `script.js`, contient toujours 75 propositions provisoires uniques, sans prétention de reproduire la liste originale.
-- Le bandeau de l’application a été actualisé : il confirme l’intégration des images et signale uniquement les hashtags provisoires.
+Le pied de page affiche **Version 1.10 · Cartes sur table**. Remplacer tous les fichiers sur GitHub Pages, y compris le dossier `images`, recharger tous les onglets et créer une nouvelle partie. Révision des ressources : `20261130-4` ; protocole : `dlh-20261130-4`, pour éviter de mélanger les anciens et les nouveaux jeux de photos.
 
-Pour intégrer les hashtags originaux autorisés, remplacer les 75 entrées du tableau puis adapter le bandeau de `index.html` et le commentaire en tête de `script.js`.
+## Historique — version 1.9 — attendre la validation de chacun
 
-## Version 1.8 — joueurs actifs et nouveau titre
+La version 1.8 pouvait révéler les résultats après une brève coupure d’un joueur, avant sa validation. Cette version distingue désormais **la présence réseau** et **les validations attendues**.
+
+- Chaque manche attend les joueurs inscrits qui n’ont pas quitté, même si une coupure est déjà visible au début de la manche. La liste ne diminue pas à cause d’un rechargement, d’une reconnexion ou d’un battement manquant.
+- Choisir une carte ne transmet aucun vote. Seul le bouton « Valider mon vote » enregistre la réponse auprès de l’hôte. Le compteur affiche « X/Y ont validé leur vote ».
+- Un départ volontaire retire toujours le joueur des validations attendues. Une coupure conserve sa place et son droit de valider.
+- Pour éviter un blocage définitif, l’hôte dispose de **« Continuer sans les joueurs déconnectés »**. Cette décision retire uniquement les joueurs actuellement déconnectés qui n’ont pas validé, pour la manche en cours. Les joueurs encore connectés restent attendus. Les votes déjà validés sont conservés.
+- Un joueur écarté explicitement ne peut pas ajouter un vote tardif à sa reconnexion pendant cette manche. Il peut participer à la suivante.
+- « Terminer le vote et révéler » demande maintenant une seconde action **« Confirmer la révélation »**. « Attendre les validations » annule cette demande. Une sélection ou un premier clic de l’hôte ne peut donc pas révéler les résultats.
+
+Le titre reste **#LeMeilleurHashtag** ; le pied de page affiche **Version 1.9 · Cartes sur table**. Remplacer tous les fichiers, recharger chaque onglet et créer une nouvelle partie. Protocole de cette version : `dlh-20261130-3`, afin de refuser le mélange avec les anciennes règles. Révision des fichiers : `20261130-3`.
+
+## Historique — version 1.8, joueurs actifs et titre
 
 L’application porte désormais le titre **#LeMeilleurHashtag**, dans le logo, le titre de l’onglet et le partage du lien. Le pied de page affiche **Version 1.8 · Cartes sur table**.
 
@@ -62,9 +74,9 @@ Après remplacement des fichiers sur GitHub Pages, recharger chaque onglet pour 
 
 ## Identités entre onglets — correction conservée depuis la version 1.3
 
-Chaque clic sur « Rejoindre » crée un joueur distinct, même si deux onglets démarrent avec le même stockage de session. Pour retrouver une place après rechargement, utiliser « Retrouver la partie ». Une autre page ne peut plus remplacer silencieusement un joueur encore actif. Le moteur attend le troisième vote tant que les trois joueurs sont connectés et n’ont pas quitté. Depuis la version 1.8, un joueur déconnecté est retiré des votes attendus.
+Chaque clic sur « Rejoindre » crée un joueur distinct, même si deux onglets démarrent avec le même stockage de session. Pour retrouver une place après rechargement, utiliser « Retrouver la partie ». Une autre page ne peut plus remplacer silencieusement un joueur encore actif. Le moteur attend les validations prévues pour la manche. Depuis la version 1.9, une coupure ne retire plus automatiquement un joueur de cette liste ; l’hôte peut décider explicitement de continuer sans les déconnectés.
 
-Après mise à jour du dépôt, **remplacer tous les fichiers de l’application, fermer les anciennes parties, puis recharger chaque onglet**. Le pied de page doit désormais afficher **Version 1.8 · Cartes sur table**. Les références CSS/JavaScript comportent un numéro de version pour éviter de reprendre un ancien fichier du cache. Les échanges réseau incluent aussi une version de protocole ; des versions incompatibles sont refusées avec un message invitant à recharger.
+Après mise à jour du dépôt, **remplacer tous les fichiers de l’application, fermer les anciennes parties, puis recharger chaque onglet**. Le pied de page doit désormais afficher **Version 1.10 · Cartes sur table**. Les références CSS/JavaScript comportent un numéro de version pour éviter de reprendre un ancien fichier du cache. Les échanges réseau incluent aussi une version de protocole ; des versions incompatibles sont refusées avec un message invitant à recharger.
 
 ## GitHub Pages
 
@@ -100,8 +112,8 @@ L’hôte, en tant qu’autorité sur son propre appareil, détient nécessairem
 ## Décisions de règles
 
 - Majorité **relative** : un seul hashtag ayant strictement plus de voix que tous les autres gagne. Une égalité au maximum donne zéro point à tous ; zéro vote donne aussi zéro point.
-- Les votes peuvent être modifiés et validés jusqu’au traitement de la révélation par l’hôte. Le dernier vote validé reçu fait foi. Le moteur refuse lui-même toute révélation automatique tant que tous les joueurs actifs (connectés et n’ayant pas quitté) n’ont pas voté. Seule l’action explicite de l’hôte peut contourner cette attente. Dès que tous les joueurs connectés ont voté, révélation automatique : le dernier votant n’a alors plus de délai pour changer.
-- Les résultats restent secrets jusqu’au vote de tous les joueurs actifs, ou jusqu’à une action explicite de l’hôte avec « Terminer le vote et révéler ». Dès qu’une déconnexion est détectée, le joueur est retiré du nombre de votes attendus ; cela peut déclencher la révélation si tous les autres actifs ont voté. Les votes déjà validés restent enregistrés pendant une déconnexion temporaire. En revanche, un départ volontaire retire le joueur de ce nombre et supprime son vote encore secret ; les résultats déjà révélés restent inchangés. Après révélation, « Manche suivante » ouvre le prochain vote. La partie peut continuer avec moins de trois participants après des départs ; trois restent nécessaires pour un nouveau lancement au salon.
+- Les votes peuvent être modifiés et validés jusqu’au traitement de la révélation par l’hôte. Le dernier vote validé reçu fait foi. Le moteur refuse toute révélation automatique tant que tous les participants encore attendus pour la manche n’ont pas validé leur vote. Seule l’action explicite de l’hôte peut contourner cette attente. Dès que tous les participants encore attendus ont validé, révélation automatique : le dernier votant n’a alors plus de délai pour changer.
+- Les résultats restent secrets jusqu’à la validation de tous les participants attendus, ou jusqu’à une révélation forcée et confirmée par l’hôte. Une déconnexion ne retire aucun participant automatiquement ; l’hôte peut décider de continuer sans les déconnectés qui n’ont pas encore validé. Les votes déjà validés restent enregistrés pendant une déconnexion temporaire. En revanche, un départ volontaire retire le joueur de ce nombre et supprime son vote encore secret ; les résultats déjà révélés restent inchangés. Après révélation, « Manche suivante » ouvre le prochain vote. La partie peut continuer avec moins de trois participants après des départs ; trois restent nécessaires pour un nouveau lancement au salon.
 - Un joueur seul au meilleur score et ayant au moins 5 points remporte immédiatement la partie sur le plan logique. La manche affiche ses résultats ; « Voir le gagnant » ouvre le classement final. Aucune manche suivante n’est possible après cette victoire.
 - Si plusieurs joueurs partagent le meilleur score à 5 ou plus, tous les joueurs qui n’ont pas quitté continuent jusqu’à ce qu’un seul soit en tête. Un gagnant peut donc terminer à 6, 7 points ou davantage ; le nombre exact reste affiché à côté des cinq pastilles.
 - Le paquet d’images est épuisé avant remélange. Pour les hashtags, les trois cartes restantes après 12 manches sont consommées, puis le paquet est reconstitué pour compléter la manche. Les doublons de cette manche sont différés sans être perdus. Il y a toujours six hashtags distincts.
