@@ -14,7 +14,15 @@ Application en français, HTML/CSS/JavaScript vanille sans compilation, pour 3 �
 
 Pour intégrer les hashtags originaux autorisés, remplacer les 75 entrées du tableau puis adapter le bandeau de `index.html` et le commentaire en tête de `script.js`.
 
-## Version 1.5 — matières et composition de la référence
+## Version 1.6 — tuiles de joueurs et podium
+
+Les joueurs s’affichent désormais **une tuile par ligne**, dans le salon comme pendant la partie. Chaque tuile possède trois blocs : nom, informations (points et statut), puis les cinq jetons. La hauteur s’adapte au texte ; les jetons peuvent revenir à la ligne si nécessaire. Les tuiles sont triées par score décroissant sans modifier l’ordre interne des joueurs. En cas d’égalité, l’ordre d’inscription reste stable.
+
+L’écran de fin met le vainqueur en évidence : trophée, nom en grand, nombre de points, première marche dorée au centre du podium, puis classement complet. Les rangs sont partagés en cas d’égalité (par exemple 1, 2, 2) et les joueurs ayant quitté sont listés séparément. Le nom d’un joueur reste affiché comme du texte, y compris dans le podium.
+
+Le pied de page affiche **Version 1.6 · Cartes sur table**. Publier tous les fichiers, y compris `assets/`, puis recharger les onglets. Les références CSS et JavaScript portent la révision `20261129-7` pour renouveler le cache.
+
+## Historique — version 1.5, matières et composition
 
 Le design a été rapproché de l’image de référence fournie : feutrine texturée, papier crème grainé, jetons avec grain du bois, logo à doubles contours rouges, rubans découpés, cartes épaisses, grandes cartes de vote et bouton corail. Le compteur précède la photo et les choix se trouvent sous celle-ci, comme dans la maquette. Le bouton « Quitter » est en haut ; son libellé accessible précise que le départ de l’hôte termine la partie pour tous.
 
@@ -38,7 +46,7 @@ Après remplacement des fichiers sur GitHub Pages, recharger chaque onglet pour 
 
 Chaque clic sur « Rejoindre » crée un joueur distinct, même si deux onglets démarrent avec le même stockage de session. Pour retrouver une place après rechargement, utiliser « Retrouver la partie ». Une autre page ne peut plus remplacer silencieusement un joueur encore actif. Le moteur attend le troisième vote d’une partie à trois joueurs ; une simple déconnexion ne suffit pas.
 
-Après mise à jour du dépôt, **remplacer tous les fichiers de l’application, fermer les anciennes parties, puis recharger chaque onglet**. Le pied de page doit désormais afficher **Version 1.5 · Cartes sur table**. Les références CSS/JavaScript comportent un numéro de version pour éviter de reprendre un ancien fichier du cache. Les échanges réseau incluent aussi une version de protocole ; des versions incompatibles sont refusées avec un message invitant à recharger.
+Après mise à jour du dépôt, **remplacer tous les fichiers de l’application, fermer les anciennes parties, puis recharger chaque onglet**. Le pied de page doit désormais afficher **Version 1.6 · Cartes sur table**. Les références CSS/JavaScript comportent un numéro de version pour éviter de reprendre un ancien fichier du cache. Les échanges réseau incluent aussi une version de protocole ; des versions incompatibles sont refusées avec un message invitant à recharger.
 
 ## GitHub Pages
 

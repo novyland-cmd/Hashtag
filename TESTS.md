@@ -1,6 +1,14 @@
 # Validation — 29 novembre 2026
 
-## Version 1.5 — contrôle actuel
+## Version 1.6 — vérifications actuelles
+
+- **17 tests du moteur réussis**, dont un nouveau test du tri décroissant, des rangs partagés en cas d’égalité, de la stabilité entre scores identiques et de l’absence de modification des données d’origine.
+- Le scénario d’interface multi-onglets passe. Il inclut maintenant une partie complète de cinq manches : vérification des trois blocs de chaque tuile et de cinq jetons, tri après chaque manche, victoire avec scores 5–3–2, podium aux bons noms et bons rangs, classement final complet et revanche remettant les points à zéro.
+- Contrôle du salon dans le vrai navigateur, avec une connexion PeerJS réelle entre « Yvon » et « Novyland ». Les deux tuiles occupent chacune toute la largeur disponible sur ordinateur et sur une vue mobile de **320 px de largeur utile**. Les positions verticales mesurées des trois blocs sont distinctes ; les cinq jetons restent dans chaque tuile. `scrollWidth === clientWidth`, pour les tuiles et pour la page.
+- Contrôle visuel du podium dans une vue mobile de **375 px de largeur utile**, sans débordement horizontal, avec un nom long pour la troisième place. Ce contrôle utilise le HTML produit par le véritable rendu de l’application à la fin du scénario automatisé, figé dans une page temporaire ; il ne constitue pas un parcours de victoire PeerJS réel dans le navigateur.
+- Les vues mobiles sont des cadres étroits de navigateur, pas des essais sur téléphone physique ou dans Safari iOS. Le numéro de version et l’intégrité de l’archive sont vérifiés. Les pages temporaires de contrôle sont exclues de la livraison.
+
+## Historique — version 1.5
 
 - Trois textures locales créées et intégrées (feutrine, papier et bois), avec les prompts de génération ; deux décorations SVG locales. Les 31 images du jeu sont conservées sans modification.
 - Contrôle visuel de l’accueil, du salon, des scores, du vote, d’un choix sélectionné et de la révélation, avec comparaison à la référence. Le logo, les épaisseurs, les rubans et la composition verticale ont été retravaillés.

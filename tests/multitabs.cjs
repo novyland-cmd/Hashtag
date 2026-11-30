@@ -61,3 +61,38 @@ assert(host.text().includes('2/3 ont voté'));
 host.click('Terminer le vote et révéler');assert(a.text().includes('Les votes sont révélés'));
 host.click('Quitter et terminer la partie');assert(a.status.textContent.includes('partie est terminée'));
 console.log('OK : trois onglets avec stockage copié, 2/3 sans révélation, troisième choix actif, révélation au troisième vote, confidentialité, déconnexion sans révélation, action hôte et fermeture.');
+
+// Parcours complet jusqu’au podium avec le véritable rendu de l’interface.
+const champion=page();champion.create('Yvon');
+const finalRoom=nodes(champion.app).find(n=>n.className==='code').textContent;
+const runner=page(),thirdPlayer=page();runner.join('Novyland',finalRoom);thirdPlayer.join('ÉléonoreLongNomDeJoueur',finalRoom);
+function cards(p){return nodes(p.app).find(n=>n.className==='scores').children;}
+for(const card of cards(champion)){
+  assert.equal(card.children[0].tagName,'strong');assert.equal(card.children[1].tagName,'small');
+  assert.equal(card.children[2].className,'dots');assert.equal(card.children[2].children.length,5);
+}
+champion.click('Lancer la partie');
+for(let round=1;round<=5;round++){
+  if(round>1)champion.click('Manche suivante');
+  champion.vote(0);runner.vote(round%2===1?0:1);thirdPlayer.vote(round%2===1?1:0);
+  const scores=cards(champion).map(c=>Number(c.children[1].textContent.match(/(\d+) point/)[1]));
+  assert.deepEqual(scores,[...scores].sort((a,b)=>b-a));
+}
+champion.click('Voir le gagnant');
+assert.equal(nodes(champion.app).find(n=>n.className==='winner-name').textContent,'Yvon');
+const podium=nodes(champion.app).find(n=>n.className==='podium');
+assert.deepEqual(podium.children.map(p=>p.children[0].textContent),['Yvon','Novyland','ÉléonoreLongNomDeJoueur']);
+assert.deepEqual(podium.children.map(p=>p.attributes['data-rank']),['1','2','3']);
+assert.equal(nodes(champion.app).find(n=>n.className==='final-ranking').children.length,3);
+if(process.argv.includes('--render-fixtures')){
+  // Captures HTML temporaires du rendu réellement produit, pour le contrôle CSS.
+  const path=require('node:path'),root=path.dirname(require.resolve('../script.js'));
+  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function html(n){const attrs={...n.attributes};if(n.className)attrs.class=n.className;return '<'+n.tagName+Object.entries(attrs).map(([k,v])=>' '+k+'="'+esc(v)+'"').join('')+'>'+esc(n.textContent)+n.children.map(html).join('')+'</'+n.tagName+'>';}
+  const template=fs.readFileSync(path.join(root,'index.html'),'utf8').replace(/<script\b[^>]*>[\s\S]*?<\/script>/g,'');
+  const content=champion.app.children.map(html).join('');
+  fs.writeFileSync(path.join(root,'_qa-victory.html'),template.replace('<main id="app"></main>','<main id="app">'+content+'</main>'));
+}
+champion.click('Rejouer avec les mêmes joueurs');
+assert(champion.text().includes('Le salon'));assert(cards(champion).every(c=>c.children[1].textContent.includes('0 point')));
+console.log('OK : tuiles sur trois lignes, tri des scores après chaque manche, podium exact, classement final et revanche.');

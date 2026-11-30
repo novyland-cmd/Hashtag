@@ -98,6 +98,17 @@ const Game = (() => {
     return true;
   }
   function close(g) { g.phase='closed'; g.votes={}; g.result=null; g.winner=null; }
+  // Tri de présentation : copie de la liste, ordre d’inscription en cas d’égalité.
+  // Les rangs sont partagés pour des scores identiques (1, 2, 2, 4).
+  function ranking(players) {
+    const sorted=players.map((p,index)=>({...p,joinOrder:index})).sort((a,b)=>b.score-a.score||a.joinOrder-b.joinOrder);
+    let rank=0;
+    return sorted.map((p,index)=>{
+      if(index===0||p.score!==sorted[index-1].score)rank=index+1;
+      const {joinOrder,...player}=p;
+      return {...player,rank};
+    });
+  }
   function view(g,id) {
     // Liste blanche : aucun jeton ni paquet ni vote d’autrui pendant le vote.
     const v={phase:g.phase,round:g.round,image:g.image,options:g.options,
@@ -106,7 +117,7 @@ const Game = (() => {
     if(['reveal','end'].includes(g.phase)) {v.votes={...g.votes};v.result=g.result;}
     return v;
   }
-  return {Deck,create,join,next,vote,ready,reveal,view,leave,close};
+  return {Deck,create,join,next,vote,ready,reveal,view,leave,close,ranking};
 })();
 if(typeof module!=='undefined') module.exports={Game,HASHTAGS,PROTOCOL};
 
@@ -247,7 +258,60 @@ if(typeof document!=='undefined') (()=>{
   function publish(){if(!game)return;state=Game.view(game,identity.id);render();links.forEach(({c},id)=>send(c,{type:'state',protocol:PROTOCOL,state:Game.view(game,id)}));}
   function action(fn){if(host&&game){fn();publish();}}
   function submitVote(){if(selected===null)return;if(host)action(()=>{Game.vote(game,identity.id,game.round,selected);if(Game.ready(game))Game.reveal(game);});else send(conn,{type:'vote',round:state.round,choice:selected});}
-  function scores(){const list=el('ul',undefined,'scores');state.players.forEach(p=>{const li=el('li',undefined,'player');li.setAttribute('data-voted',String(p.voted&&!p.left));li.setAttribute('data-own',String(p.id===identity.id));li.append(el('strong',p.name),el('small',`${p.id===identity.id?'Vous · ':''}${p.score} point${p.score>1?'s':''} · ${p.left?'A quitté':p.connected?(p.voted?'✓ A voté':'En ligne'):'Déconnecté · vote attendu'}`));const dots=el('span',undefined,'dots');dots.setAttribute('aria-hidden','true');for(let i=0;i<5;i++)dots.append(el('span',undefined,'dot'+(i<p.score?' on':'')));li.append(dots);if(p.voted&&!p.left){const seal=el('span','✓','vote-seal');seal.setAttribute('aria-hidden','true');li.append(seal);}list.append(li);});return list;}
+  function scores(){
+    const list=el('ul',undefined,'scores');
+    list.setAttribute('aria-label','Joueurs classés par nombre de points décroissant');
+    Game.ranking(state.players).forEach(p=>{
+      const li=el('li',undefined,'player');
+      li.setAttribute('data-voted',String(p.voted&&!p.left));
+      li.setAttribute('data-own',String(p.id===identity.id));
+      // Trois lignes distinctes, sans colonnes qui comprimeraient les noms.
+      const name=el('strong',p.name,'player-name');
+      const info=el('small',`${p.id===identity.id?'Vous · ':''}${p.score} point${p.score>1?'s':''} · ${p.left?'A quitté':p.connected?(p.voted?'✓ A voté':'En ligne'):'Déconnecté · vote attendu'}`,'player-info');
+      const dots=el('span',undefined,'dots');dots.setAttribute('aria-hidden','true');
+      for(let i=0;i<5;i++)dots.append(el('span',undefined,'dot'+(i<p.score?' on':'')));
+      li.append(name,info,dots);
+      if(p.voted&&!p.left){const seal=el('span','✓','vote-seal');seal.setAttribute('aria-hidden','true');li.append(seal);}
+      list.append(li);
+    });
+    return list;
+  }
+  function victoryScreen(){
+    const panel=el('section',undefined,'panel champion');
+    const winner=state.players.find(p=>p.id===state.winner);
+    const ranking=Game.ranking(state.players.filter(p=>!p.left||p.id===state.winner));
+    const trophy=el('span','🏆','winner-emblem');trophy.setAttribute('aria-hidden','true');
+    panel.append(el('div','LA MAJORITÉ A PARLÉ','eyebrow'),trophy,el('p','La victoire est à…','winner-kicker'),el('h1',winner?.name||'','winner-name'),el('p',`${winner?.score??0} points · remporte la partie !`,'winner-score'));
+    const podium=el('ol',undefined,'podium');podium.setAttribute('aria-label','Podium des meilleurs scores');
+    ranking.slice(0,3).forEach((p,index)=>{
+      const place=el('li',undefined,'podium-place');
+      place.setAttribute('data-step',['first','second','third'][index]);
+      place.setAttribute('data-rank',String(p.rank));
+      const tie=ranking.filter(other=>other.rank===p.rank).length>1;
+      const label=`${p.rank===1?'1er':p.rank+'e'}${tie?' ex æquo':''}`;
+      place.append(el('strong',p.name,'podium-name'),el('span',`${p.score} point${p.score>1?'s':''}`,'podium-score'),el('span',label,'podium-block'));
+      podium.append(place);
+    });
+    panel.append(podium,el('h2','Classement final'));
+    const list=el('ol',undefined,'final-ranking');
+    ranking.forEach(p=>{
+      const row=el('li');row.append(el('span',String(p.rank),'rank-number'),el('strong',p.name,'rank-name'),el('span',`${p.score} points`,'rank-score'));list.append(row);
+    });
+    panel.append(list);
+    const departed=state.players.filter(p=>p.left&&p.id!==state.winner);
+    if(departed.length){
+      panel.append(el('h3','Joueurs ayant quitté'));
+      const list=el('ul',undefined,'departed-ranking');
+      Game.ranking(departed).forEach(p=>list.append(el('li',`${p.name} — ${p.score} points · A quitté`)));
+      panel.append(list);
+    }
+    if(host)panel.append(button('Rejouer avec les mêmes joueurs',()=>action(()=>{
+      game.players=game.players.filter(p=>!p.left);game.players.forEach(p=>p.score=0);
+      game.winner=null;game.phase='lobby';game.round=0;game.votes={};
+      game.images=new Game.Deck(Array.from({length:31},(_,i)=>i+1));game.tags=new Game.Deck(HASHTAGS);
+    })));
+    return panel;
+  }
   async function share(){const url=new URL(location.href);url.search='';url.searchParams.set('p',code);try{if(navigator.share)await navigator.share({title:'#DisLeEnHashtag',text:'Rejoins ma partie '+code,url:url.href});else{await navigator.clipboard.writeText(url.href);status('Lien copié !');}}catch(e){if(e.name!=='AbortError')status('Copiez ce lien : '+url.href);}}
   function render(){
     if(!state)return;
@@ -268,12 +332,7 @@ if(typeof document!=='undefined') (()=>{
       if(host)panel.append(button('Lancer la partie',()=>action(()=>Game.next(game)),undefined,state.players.filter(p=>p.connected&&!p.left).length<3));else panel.append(el('p','L’hôte lancera la partie.','muted'));
       app.append(panel);return;
     }
-    if(state.phase==='end'){
-      const panel=el('section',undefined,'panel champion');const winner=state.players.find(p=>p.id===state.winner);
-      panel.append(el('div','LA MAJORITÉ A PARLÉ','eyebrow'),el('h1',`${winner?.name||''} remporte la partie !`));
-      const ranking=el('ol');[...state.players].sort((a,b)=>b.score-a.score).forEach(p=>ranking.append(el('li',`${p.name} — ${p.score} points`)));panel.append(ranking);
-      if(host)panel.append(button('Rejouer avec les mêmes joueurs',()=>action(()=>{game.players=game.players.filter(p=>!p.left);game.players.forEach(p=>p.score=0);game.winner=null;game.phase='lobby';game.round=0;game.votes={};game.images=new Game.Deck(Array.from({length:31},(_,i)=>i+1));game.tags=new Game.Deck(HASHTAGS);})));app.append(panel);return;
-    }
+    if(state.phase==='end'){app.append(victoryScreen());return;}
     const key=code+':'+state.round;if(roundKey!==key){selected=state.ownVote;roundKey=key;}
     const header=el('div',undefined,'gamehead');header.append(el('h1',`Manche ${state.round}`),el('span','Partie '+code,'pill'));app.append(header,scores());
     if(state.phase==='vote'){
