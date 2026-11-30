@@ -112,7 +112,7 @@ p { margin: 12px 0; }
 main { position: relative; max-width: 820px; margin: auto; }
 main::before, main::after { content: ''; position: absolute; pointer-events: none; z-index: -1; background-repeat: no-repeat; background-size: contain; filter: drop-shadow(3px 8px 4px #00272470); }
 main::before { background-image: url('assets/cards.svg'); width: 150px; height: 205px; left: -125px; top: 340px; transform: rotate(-3deg); }
-main::after { background-image: url('assets/meeple.svg'); width: 116px; height: 145px; right: -112px; top: 330px; }
+main::after { background-image: url('assets/meeple-novy.png'); width: 116px; height: 145px; right: -112px; top: 330px; }
 /* Installer un contexte derrière le contenu pour que les décors restent visibles. */
 body { isolation: isolate; }
 .panel { position: relative; color: var(--ink); background: var(--paper-image) center/420px, var(--paper); border: 2px solid #f7e7c1; border-radius: 25px; padding: clamp(23px,4vw,40px); box-shadow: var(--card-shadow); }
@@ -274,4 +274,23 @@ footer { max-width:820px; margin:38px auto 14px; color:#ffefd0; font-size:12px; 
   .champion .final-ranking li { gap:8px; padding:10px 8px; grid-template-columns:28px minmax(0,1fr) auto; }
   .rank-number { width:26px; height:26px; }
   .rank-score { font-size:12px; }
+}
+
+/* 1.7 — résumé sur une ligne, suivi des jetons. */
+.player-summary { display:grid; grid-template-columns:minmax(0,1fr) max-content max-content; align-items:center; gap:13px; min-width:0; width:100%; }
+.player .player-name { min-width:0; padding:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:clamp(20px,3.6vw,30px); }
+.player .player-points,.player .player-status { display:block; margin:0; color:var(--muted); font:600 14px/1.35 var(--body); white-space:nowrap; }
+.player-status[data-voted=true] { color:#315f22; }
+.player-status[data-voted=true]::before { content:'✓ '; color:#4b7c24; }
+main::after { width:125px; height:145px; background-position:center; }
+@media(max-width:1100px) { main::after { width:78px; } }
+@media(max-width:600px) {
+  .player-summary { gap:9px; }
+  .player .player-name { font-size:21px; }
+  .player .player-points,.player .player-status { font-size:12px; }
+}
+@media(max-width:360px) {
+  .player-summary { gap:7px; }
+  .player .player-name { font-size:18px; }
+  .player .player-points,.player .player-status { font-size:11px; }
 }

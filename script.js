@@ -265,13 +265,19 @@ if(typeof document!=='undefined') (()=>{
       const li=el('li',undefined,'player');
       li.setAttribute('data-voted',String(p.voted&&!p.left));
       li.setAttribute('data-own',String(p.id===identity.id));
-      // Trois lignes distinctes, sans colonnes qui comprimeraient les noms.
+      // Une seule ligne de résumé : nom, points et statut ; jetons en dessous.
+      const summary=el('div',undefined,'player-summary');
       const name=el('strong',p.name,'player-name');
-      const info=el('small',`${p.id===identity.id?'Vous · ':''}${p.score} point${p.score>1?'s':''} · ${p.left?'A quitté':p.connected?(p.voted?'✓ A voté':'En ligne'):'Déconnecté · vote attendu'}`,'player-info');
+      name.title=p.name+(p.id===identity.id?' (vous)':'');
+      const points=el('small',`${p.score} point${p.score>1?'s':''}`,'player-points');
+      const statusText=p.left?'A quitté':p.connected?(p.voted?'A voté':'En ligne'):'Déconnecté';
+      const presence=el('small',statusText,'player-status');
+      presence.title=!p.connected&&!p.left?'Déconnecté · vote attendu':statusText;
+      summary.append(name,points,presence);
       const dots=el('span',undefined,'dots');dots.setAttribute('aria-hidden','true');
       for(let i=0;i<5;i++)dots.append(el('span',undefined,'dot'+(i<p.score?' on':'')));
-      li.append(name,info,dots);
-      if(p.voted&&!p.left){const seal=el('span','✓','vote-seal');seal.setAttribute('aria-hidden','true');li.append(seal);}
+      li.append(summary,dots);
+      if(p.voted&&!p.left){presence.setAttribute('data-voted','true');}
       list.append(li);
     });
     return list;

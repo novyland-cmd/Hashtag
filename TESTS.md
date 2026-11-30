@@ -1,6 +1,13 @@
 # Validation — 29 novembre 2026
 
-## Version 1.6 — vérifications actuelles
+## Version 1.7 — vérifications actuelles
+
+- Les 17 tests du moteur et le scénario multi-onglets passent. Le parcours complet vérifie maintenant les trois champs du résumé dans leur conteneur, les cinq jetons en dessous, le tri des scores, le podium et la revanche.
+- Contrôle visuel à **320 px de largeur utile** sur le HTML produit par le rendu de l’interface : nom, points et statut alignés sur une ligne, jetons sur la ligne suivante, sans débordement du résumé. Le nom « Novyland » reste lisible ; un nom de 24 caractères est abrégé visuellement.
+- Contrôle sur page large : le décor utilise `assets/meeple-novy.png` et s’affiche sur la feutrine sans carré blanc. Transparence du fichier vérifiée ; source fournie conservée à l’identique.
+- Les contrôles visuels utilisent des captures HTML statiques issues du scénario automatisé ; aucune nouvelle session PeerJS réelle n’a été exécutée pour cette modification de présentation. Les essais réseau des versions précédentes restent décrits ci-dessous.
+
+## Historique — version 1.6
 
 - **17 tests du moteur réussis**, dont un nouveau test du tri décroissant, des rangs partagés en cas d’égalité, de la stabilité entre scores identiques et de l’absence de modification des données d’origine.
 - Le scénario d’interface multi-onglets passe. Il inclut maintenant une partie complète de cinq manches : vérification des trois blocs de chaque tuile et de cinq jetons, tri après chaque manche, victoire avec scores 5–3–2, podium aux bons noms et bons rangs, classement final complet et revanche remettant les points à zéro.

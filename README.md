@@ -14,7 +14,15 @@ Application en français, HTML/CSS/JavaScript vanille sans compilation, pour 3 �
 
 Pour intégrer les hashtags originaux autorisés, remplacer les 75 entrées du tableau puis adapter le bandeau de `index.html` et le commentaire en tête de `script.js`.
 
-## Version 1.6 — tuiles de joueurs et podium
+## Version 1.7 — meeple Novyland et résumé sur une ligne
+
+Le pion décoratif est remplacé par celui de Novyland. `assets/meeple-novy.png` est une version détourée pour s’intégrer sur la feutrine ; `assets/meeple-novy-original.png` conserve le fichier fourni sans modification. La provenance et le prompt de détourage sont dans `assets/meeple-provenance.json`. Les décorations restent masquées sur les plus petits écrans, comme auparavant.
+
+Chaque tuile présente maintenant **le nom, les points et le statut sur la même ligne**, puis les cinq jetons en dessous. Le tri décroissant et le podium sont conservés. Un nom très long peut être abrégé visuellement avec des points de suspension pour ne pas décaler les points et le statut ; le texte complet reste dans le document et dans le titre du nom.
+
+Le pied de page affiche **Version 1.7 · Cartes sur table**. Remplacer tous les fichiers, y compris `assets/`, puis recharger les onglets. Révision des fichiers pour le cache : `20261130-1`.
+
+## Historique — version 1.6, tuiles et podium
 
 Les joueurs s’affichent désormais **une tuile par ligne**, dans le salon comme pendant la partie. Chaque tuile possède trois blocs : nom, informations (points et statut), puis les cinq jetons. La hauteur s’adapte au texte ; les jetons peuvent revenir à la ligne si nécessaire. Les tuiles sont triées par score décroissant sans modifier l’ordre interne des joueurs. En cas d’égalité, l’ordre d’inscription reste stable.
 
@@ -46,7 +54,7 @@ Après remplacement des fichiers sur GitHub Pages, recharger chaque onglet pour 
 
 Chaque clic sur « Rejoindre » crée un joueur distinct, même si deux onglets démarrent avec le même stockage de session. Pour retrouver une place après rechargement, utiliser « Retrouver la partie ». Une autre page ne peut plus remplacer silencieusement un joueur encore actif. Le moteur attend le troisième vote d’une partie à trois joueurs ; une simple déconnexion ne suffit pas.
 
-Après mise à jour du dépôt, **remplacer tous les fichiers de l’application, fermer les anciennes parties, puis recharger chaque onglet**. Le pied de page doit désormais afficher **Version 1.6 · Cartes sur table**. Les références CSS/JavaScript comportent un numéro de version pour éviter de reprendre un ancien fichier du cache. Les échanges réseau incluent aussi une version de protocole ; des versions incompatibles sont refusées avec un message invitant à recharger.
+Après mise à jour du dépôt, **remplacer tous les fichiers de l’application, fermer les anciennes parties, puis recharger chaque onglet**. Le pied de page doit désormais afficher **Version 1.7 · Cartes sur table**. Les références CSS/JavaScript comportent un numéro de version pour éviter de reprendre un ancien fichier du cache. Les échanges réseau incluent aussi une version de protocole ; des versions incompatibles sont refusées avec un message invitant à recharger.
 
 ## GitHub Pages
 

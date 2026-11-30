@@ -1,0 +1,8 @@
+{
+  "source": "MeepleNovy.png fourni par l’utilisateur",
+  "original": "meeple-novy-original.png",
+  "original_sha256": "ac4d9e138135a181d103f44cd560aced1dfd4e6e6abecc9c01348ef802ce9f68",
+  "used": "meeple-novy.png",
+  "processing": "Retrait du fond blanc avec l’outil intégré image_gen ; fichier source conservé intact.",
+  "prompt": "Use case: background-extraction. Edit target: the supplied exact Novyland wooden meeple with the engraved capital N and fine leafy branches. Remove ONLY the white background surrounding the wooden object and make it truly transparent, preserving the existing outer transparency. Preserve the exact meeple silhouette, the engraved N letter shape, every leaf and branch placement, wood grain, brown wood color, perspective, thickness, highlights and shading of the original. This is a brand asset: do not redesign, redraw, reinterpret, add anything or change the engraving or proportions. Isolate the single existing meeple, centered, with a small transparent margin. No white, checkerboard, black or colored backdrop, no additional shadow outside the original object. PNG cutout with transparent alpha."
+}

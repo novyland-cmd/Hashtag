@@ -68,14 +68,15 @@ const finalRoom=nodes(champion.app).find(n=>n.className==='code').textContent;
 const runner=page(),thirdPlayer=page();runner.join('Novyland',finalRoom);thirdPlayer.join('ÉléonoreLongNomDeJoueur',finalRoom);
 function cards(p){return nodes(p.app).find(n=>n.className==='scores').children;}
 for(const card of cards(champion)){
-  assert.equal(card.children[0].tagName,'strong');assert.equal(card.children[1].tagName,'small');
-  assert.equal(card.children[2].className,'dots');assert.equal(card.children[2].children.length,5);
+  assert.equal(card.children[0].className,'player-summary');
+  assert.deepEqual(card.children[0].children.map(n=>n.className),['player-name','player-points','player-status']);
+  assert.equal(card.children[1].className,'dots');assert.equal(card.children[1].children.length,5);
 }
 champion.click('Lancer la partie');
 for(let round=1;round<=5;round++){
   if(round>1)champion.click('Manche suivante');
   champion.vote(0);runner.vote(round%2===1?0:1);thirdPlayer.vote(round%2===1?1:0);
-  const scores=cards(champion).map(c=>Number(c.children[1].textContent.match(/(\d+) point/)[1]));
+  const scores=cards(champion).map(c=>Number(c.children[0].children[1].textContent.match(/(\d+) point/)[1]));
   assert.deepEqual(scores,[...scores].sort((a,b)=>b-a));
 }
 champion.click('Voir le gagnant');
@@ -94,5 +95,12 @@ if(process.argv.includes('--render-fixtures')){
   fs.writeFileSync(path.join(root,'_qa-victory.html'),template.replace('<main id="app"></main>','<main id="app">'+content+'</main>'));
 }
 champion.click('Rejouer avec les mêmes joueurs');
-assert(champion.text().includes('Le salon'));assert(cards(champion).every(c=>c.children[1].textContent.includes('0 point')));
-console.log('OK : tuiles sur trois lignes, tri des scores après chaque manche, podium exact, classement final et revanche.');
+assert(champion.text().includes('Le salon'));assert(cards(champion).every(c=>c.children[0].children[1].textContent.includes('0 point')));
+if(process.argv.includes('--render-fixtures')){
+  const path=require('node:path'),root=path.dirname(require.resolve('../script.js'));
+  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function html(n){const attrs={...n.attributes};if(n.className)attrs.class=n.className;return '<'+n.tagName+Object.entries(attrs).map(([k,v])=>' '+k+'="'+esc(v)+'"').join('')+'>'+esc(n.textContent)+n.children.map(html).join('')+'</'+n.tagName+'>';}
+  const template=fs.readFileSync(path.join(root,'index.html'),'utf8').replace(/<script\b[^>]*>[\s\S]*?<\/script>/g,'');
+  fs.writeFileSync(path.join(root,'_qa-rows.html'),template.replace('<main id="app"></main>','<main id="app">'+champion.app.children.map(html).join('')+'</main>'));
+}
+console.log('OK : nom, points et statut sur une ligne, jetons dessous, tri des scores après chaque manche, podium exact, classement final et revanche.');
