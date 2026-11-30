@@ -32,20 +32,34 @@ class Peer extends EventEmitter {
   destroy(){this.destroyed=true;this.open=false;peers.delete(this.id);this.channels.forEach(c=>c.close());}
   reconnect(){this.open=true;defer(()=>this.emit('open',this.id));}
 }
-function page(initial={}){
+function page(initial={},search=''){
   const app=new Element('main'),status=new Element('p');
   const document={activeElement:null,visibilityState:'visible',createElement:t=>new Element(t),addEventListener(){},getElementById(id){if(id==='app')return app;if(id==='status')return status;return nodes(app).find(n=>n.id===id);}};
   const storage=new Map(Object.entries(initial)),intervals=[];
-  const context={document,Peer,Date:TestDate,crypto:{randomUUID},URLSearchParams,URL,location:{search:'',href:'https://example.test/'},navigator:{},window:{addEventListener(){}},sessionStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},setInterval:fn=>intervals.push(fn),setTimeout:(fn,ms)=>{if(ms<=300)defer(fn);return 1;},clearTimeout(){}};
+  const context={document,Peer,Date:TestDate,crypto:{randomUUID},URLSearchParams,URL,location:{search,href:'https://example.test/'},navigator:{},window:{addEventListener(){}},sessionStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},setInterval:fn=>intervals.push(fn),setTimeout:(fn,ms)=>{if(ms<=300)defer(fn);return 1;},clearTimeout(){}};
   vm.runInNewContext(source,context);
-  return {app,status,storage,intervals,field(id,value){document.getElementById(id).value=value;},click(text){const b=nodes(app).find(n=>n.tagName==='button'&&n.textContent===text);assert(b,`Bouton absent : ${text}`);assert(!b.disabled,`Bouton désactivé : ${text}`);b.onclick();flush();},create(name){this.field('name',name);nodes(app).find(n=>n.tagName==='form').onsubmit({preventDefault(){}});flush();},join(name,room){this.field('name',name);this.field('code',room);this.click('Rejoindre');},choose(index){const b=nodes(app).filter(n=>n.className==='choice')[index];assert(b&&!b.disabled,'Choix indisponible');b.onclick();flush();},vote(index){this.choose(index);this.click('Valider mon vote');},text(){return nodes(app).map(n=>n.textContent).join(' ');}};
+  return {app,status,storage,intervals,field(id,value){const input=document.getElementById(id);input.value=value;input.oninput?.();},click(text){const b=nodes(app).find(n=>n.tagName==='button'&&n.textContent===text);assert(b,`Bouton absent : ${text}`);assert(!b.disabled,`Bouton désactivé : ${text}`);b.onclick();flush();},create(name){this.field('name',name);this.click('Créer une partie');},join(name,room){this.field('name',name);this.field('code',room);const form=nodes(app).find(n=>n.tagName==='form');assert(!nodes(app).find(n=>n.id==='join-submit').disabled);form.onsubmit({preventDefault(){}});flush();},choose(index){const b=nodes(app).filter(n=>n.className==='choice')[index];assert(b&&!b.disabled,'Choix indisponible');b.onclick();flush();},vote(index){this.choose(index);this.click('Valider mon vote');},text(){return nodes(app).map(n=>n.textContent).join(' ');}};
 }
+// Accueil : entrée dans une partie au premier plan, création séparée.
+const home=page();
+const homeNode=(p,id)=>nodes(p.app).find(n=>n.id===id);
+assert(homeNode(home,'join-submit').disabled);
+assert.equal(homeNode(home,'join-submit').type,'submit');
+assert.equal(homeNode(home,'create-room').type,'button');
+home.field('name','   ');home.field('code','1234');assert(homeNode(home,'join-submit').disabled);
+home.field('name','Invité');home.field('code','12');assert(homeNode(home,'join-submit').disabled);
+home.field('code','ab12 34');assert.equal(homeNode(home,'code').value,'1234');assert(!homeNode(home,'join-submit').disabled);
+home.field('code','');nodes(home.app).find(n=>n.tagName==='form').onsubmit({preventDefault(){}});
+assert.equal(peers.size,0,'Entrée sans numéro ne doit pas créer de partie');
+const invite=page({},'?p=4821');assert.equal(homeNode(invite,'code').value,'4821');
+assert(homeNode(invite,'join-submit').disabled);invite.field('name','Invité');assert(!homeNode(invite,'join-submit').disabled);
+console.log('OK : accueil orienté jointure, validation des champs, clavier numérique, lien prérempli et Entrée sans création accidentelle.');
 const copied={'dlh-identity':JSON.stringify({id:randomUUID(),token:randomUUID()})};
 const host=page();host.create('Hôte');const room=nodes(host.app).find(n=>n.className==='code').textContent;
 const a=page(copied),b=page(copied);a.join('Alice',room);b.join('Bob',room);
 assert(host.text().includes('3/8 joueurs connectés'),'Les trois onglets doivent être trois joueurs distincts');
 assert.notEqual(a.storage.get('dlh-identity'),b.storage.get('dlh-identity'),'Les identités copiées doivent être renouvelées lors d’une nouvelle jointure');
-const duplicate=page(Object.fromEntries(a.storage));duplicate.click('Retrouver la partie '+room);assert(duplicate.status.textContent.includes('déjà actif'));assert(host.text().includes('3/8 joueurs connectés'));assert(a.text().includes('Le salon'));
+const duplicate=page(Object.fromEntries(a.storage));duplicate.click('Retrouver ma partie '+room);assert(duplicate.status.textContent.includes('déjà actif'));assert(host.text().includes('3/8 joueurs connectés'));assert(a.text().includes('Le salon'));
 
 host.click('Lancer la partie');host.vote(0);a.vote(1);
 assert(b.text().includes('2/3 ont validé leur vote'));

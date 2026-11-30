@@ -1,3 +1,16 @@
+# Vérifications — version 1.12
+
+Les tests d’interface simulés vérifient l’action principale de jointure, le bouton de création séparé, les champs requis, le nettoyage des caractères non numériques, le lien prérempli et l’absence de création accidentelle à la touche Entrée. Les parcours création, jointure, reconnexion, vote et podium passent. Le contrôle visuel navigateur n’a pas pu démarrer (accès au cache Playwright refusé) ; aucun essai sur Safari ou téléphone physique n’est revendiqué pour cette version. Les 17 tests moteur, les 10 régressions de validation et les 48 chemins d’images passent également.
+
+# Vérifications — version 1.11
+
+- Cause identifiée : les chemins JPEG du JavaScript avaient une majuscule (`Image-xx.jpg`) alors que l’index Git enregistrait des minuscules (`image-xx.jpg`). La casse est maintenant identique dans le dossier, le JavaScript et Git, y compris pour les images 5, 21 et 26.
+- Les 48 fichiers se décodent ; leurs empreintes SHA-256 correspondent à la provenance. Aucun contenu photo modifié.
+- Nouveau test `node tests/images.cjs` : vérifie la présence et la casse exacte des 48 chemins, même sur macOS, et les trois chemins signalés.
+- 17 tests de logique, 10 régressions des validations et le scénario multi-onglets simulé passent.
+- Le contrôle navigateur supplémentaire n’a pas pu démarrer : accès refusé au dossier de cache Playwright. Aucun nouvel essai navigateur ou sur le site publié n’est revendiqué.
+- Pied de page : version 1.11 ; révision des ressources : 20261130-5. Les règles et le protocole multijoueur sont inchangés.
+
 # Vérifications — version 1.10
 
 - 48 photos décodées avec succès ; noms exacts référencés dans l’application, JPEG et PNG compris ; SHA-256 identiques aux fichiers de l’archive fournie. Les anciennes cartes `image-xx.jpg` ont été supprimées.

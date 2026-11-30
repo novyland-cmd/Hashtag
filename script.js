@@ -149,38 +149,38 @@ const HASHTAGS = [
   "#FinDuSuspense"
 ];
 
-// Noms exacts de l’archive : casse et extensions conservées pour GitHub Pages.
+// Noms exacts du dépôt Git : JPEG en minuscules, PNG avec leur casse d’origine.
 const IMAGE_FILES = [
-  "images/Image-01.jpg",
-  "images/Image-02.jpg",
-  "images/Image-03.jpg",
-  "images/Image-04.jpg",
-  "images/Image-05.jpg",
-  "images/Image-06.jpg",
-  "images/Image-07.jpg",
-  "images/Image-08.jpg",
-  "images/Image-09.jpg",
-  "images/Image-10.jpg",
-  "images/Image-11.jpg",
-  "images/Image-12.jpg",
-  "images/Image-13.jpg",
-  "images/Image-14.jpg",
-  "images/Image-15.jpg",
-  "images/Image-16.jpg",
-  "images/Image-17.jpg",
-  "images/Image-18.jpg",
-  "images/Image-19.jpg",
-  "images/Image-20.jpg",
-  "images/Image-21.jpg",
-  "images/Image-22.jpg",
-  "images/Image-23.jpg",
-  "images/Image-24.jpg",
-  "images/Image-25.jpg",
-  "images/Image-26.jpg",
-  "images/Image-27.jpg",
-  "images/Image-28.jpg",
-  "images/Image-29.jpg",
-  "images/Image-30.jpg",
+  "images/image-01.jpg",
+  "images/image-02.jpg",
+  "images/image-03.jpg",
+  "images/image-04.jpg",
+  "images/image-05.jpg",
+  "images/image-06.jpg",
+  "images/image-07.jpg",
+  "images/image-08.jpg",
+  "images/image-09.jpg",
+  "images/image-10.jpg",
+  "images/image-11.jpg",
+  "images/image-12.jpg",
+  "images/image-13.jpg",
+  "images/image-14.jpg",
+  "images/image-15.jpg",
+  "images/image-16.jpg",
+  "images/image-17.jpg",
+  "images/image-18.jpg",
+  "images/image-19.jpg",
+  "images/image-20.jpg",
+  "images/image-21.jpg",
+  "images/image-22.jpg",
+  "images/image-23.jpg",
+  "images/image-24.jpg",
+  "images/image-25.jpg",
+  "images/image-26.jpg",
+  "images/image-27.jpg",
+  "images/image-28.jpg",
+  "images/image-29.jpg",
+  "images/image-30.jpg",
   "images/Image-31.PNG",
   "images/Image-32.PNG",
   "images/Image-33.PNG",
@@ -341,7 +341,7 @@ if(typeof document!=='undefined') (()=>{
   let selected=null, roundKey='', retryTimer=null, connecting=false, lastHost=0, online=false, fatal=false;
   let hostSeenAt=0, exiting=false, hostRevealArmed=false;
   const links=new Map(), pending=new Set();
-  function status(s){if($('status').textContent!==s)$('status').textContent=s;}
+  function status(s){if($('status').textContent!==s)$('status').textContent=s;updateHomeControls();}
   function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;}
   function button(text,fn,cls,disabled=false){const b=el('button',text,cls);b.type='button';b.disabled=disabled;b.onclick=fn;return b;}
   function send(c,data){if(c?.open){try{c.send(data);}catch{status('Connexion perdue. Reconnexion en cours…');}}}
@@ -361,19 +361,47 @@ if(typeof document!=='undefined') (()=>{
     // Donner au canal fiable le temps de transmettre la notification.
     setTimeout(()=>{if(exiting)finish(wasHost?'Vous avez terminé la partie pour tous.':'Vous avez quitté la partie.');},300);
   }
+  function updateHomeControls(){
+    const join=$('join-submit'), create=$('create-room'), recover=$('recover-room');
+    if(!join)return;
+    const named=!!$('name').value.trim();
+    join.disabled=connecting||!named||!/^\d{4}$/.test($('code').value);
+    join.textContent=connecting&&!host?'Connexion…':'Rejoindre la partie';
+    join.setAttribute('aria-busy',String(connecting&&!host));
+    create.disabled=connecting;
+    create.textContent=connecting&&host?'Création…':'Créer une partie';
+    if(recover)recover.disabled=connecting;
+  }
   function home(){
     document.body?.setAttribute('data-phase','home');
     $('leave-slot')?.replaceChildren(el('span','3–8 joueurs','pill'));
     app.replaceChildren();const section=el('section',undefined,'panel hero');
-    section.append(el('div','LE JEU DE LA MAJORITÉ','eyebrow'),el('h1','À quoi vous fait penser cette image\u00a0?'),el('p','Choisissez votre hashtag en secret. Pensez comme les autres pour marquer 1 point. Le premier seul en tête à 5 points gagne.','intro'));
-    const form=el('form');const label=el('label','Votre nom');label.htmlFor='name';const input=el('input');input.id='name';input.required=true;input.maxLength=24;input.autocomplete='nickname';input.value=name;
-    form.append(label,input);const create=el('button','Créer une partie');create.type='submit';form.append(create);
-    form.onsubmit=e=>{e.preventDefault();if(getName())createRoom();};
-    const join=el('div',undefined,'join'), cl=el('label','Numéro de partie');cl.htmlFor='code';const ci=el('input');ci.id='code';ci.inputMode='numeric';ci.pattern='[0-9]{4}';ci.maxLength=4;ci.placeholder='1234';ci.value=new URLSearchParams(location.search).get('p')?.match(/^\d{4}$/)?.[0]||'';
-    join.append(cl,ci,button('Rejoindre',()=>{if(!getName())return;if(!/^\d{4}$/.test(ci.value)){ci.setCustomValidity('Entrez un numéro à 4 chiffres.');ci.reportValidity();return;}startJoin(ci.value);},'secondary'));
-    ci.oninput=()=>ci.setCustomValidity('');form.append(join);section.append(form);app.append(section);
+    section.append(el('div','LE JEU DE LA MAJORITÉ','eyebrow'),el('h1','Rejoins la partie !'),el('p','Choisissez votre hashtag en secret. Pensez comme les autres pour marquer 1 point. Le premier seul en tête à 5 points gagne.','intro'));
+    const form=el('form');
+    const label=el('label','Ton nom');label.htmlFor='name';
+    const input=el('input');input.id='name';input.required=true;input.maxLength=24;input.autocomplete='nickname';input.placeholder='Ex. : Yvon';input.value=name;
+    const cl=el('label','Numéro de partie');cl.htmlFor='code';
+    const ci=el('input');ci.id='code';ci.type='text';ci.required=true;ci.inputMode='numeric';ci.pattern='[0-9]{4}';ci.maxLength=4;ci.placeholder='4 chiffres';ci.autocomplete='off';ci.enterKeyHint='go';
+    ci.value=new URLSearchParams(location.search).get('p')?.match(/^\d{4}$/)?.[0]||'';
+    const help=el('p','Demande le numéro à la personne qui organise la partie.','muted home-hint');help.id='code-help';ci.setAttribute('aria-describedby','code-help');
+    const join=el('button','Rejoindre la partie');join.type='submit';join.id='join-submit';
+    form.onsubmit=e=>{
+      e.preventDefault();
+      if(connecting||state||!getName())return;
+      if(!/^\d{4}$/.test(ci.value)){ci.setCustomValidity('Entrez un numéro à 4 chiffres.');ci.reportValidity();return;}
+      startJoin(ci.value);
+    };
+    input.oninput=updateHomeControls;
+    ci.oninput=()=>{ci.value=ci.value.replace(/\D/g,'').slice(0,4);ci.setCustomValidity('');updateHomeControls();};
+    form.append(label,input,cl,ci,help,join);
     const session=(()=>{try{return JSON.parse(read('dlh-room'));}catch{return null;}})();
-    if(session&&!session.host&&session.code&&name){join.append(button(`Retrouver la partie ${session.code}`,()=>joinRoom(session.code),'secondary'));}
+    if(session&&!session.host&&session.code&&name){
+      const recover=button(`Retrouver ma partie ${session.code}`,()=>{if(getName())joinRoom(session.code);},'secondary');recover.id='recover-room';form.append(recover);
+    }
+    const organizer=el('div',undefined,'home-organizer');
+    organizer.append(el('p','Tu organises la partie ?','organizer-label'));
+    const create=button('Créer une partie',()=>{if(!connecting&&getName())createRoom();},'secondary');create.id='create-room';organizer.append(create);
+    form.append(organizer);section.append(form);app.append(section);updateHomeControls();
   }
   function peerAvailable(){if(typeof Peer==='undefined'){status('PeerJS indisponible. Vérifiez Internet puis rechargez la page.');return false;}return true;}
   function createRoom(attempt=0){

@@ -4,7 +4,7 @@ Application en français, HTML/CSS/JavaScript vanille sans compilation, pour 3 �
 
 ## Version 1.10 — photos et hashtags fournis
 
-- 48 photos de la nouvelle archive `Images.zip` sont intégrées sans recompression : `Image-01.jpg` à `Image-30.jpg`, puis `Image-31.PNG` à `Image-48.PNG`. La casse des noms est conservée et référencée explicitement dans `IMAGE_FILES` pour GitHub Pages.
+- 48 photos de la nouvelle archive `Images.zip` sont intégrées sans recompression : `image-01.jpg` à `image-30.jpg`, puis `Image-31.PNG` à `Image-48.PNG`. La casse des noms est conservée et référencée explicitement dans `IMAGE_FILES` pour GitHub Pages.
 - Les anciennes photos sont remplacées. Les 48 cartes sont tirées sans répétition jusqu’à épuisement, puis le paquet est remélangé, y compris lors d’une revanche.
 - 147 hashtags uniques issus de la liste fournie sont dans `HASHTAGS`, en haut de `script.js`. Les répétitions de `#TropTard`, `#SansFiltre` et `#TropMignon` ont été supprimées. `#Oops` et `#Oups` sont conservés : leur orthographe est différente.
 - La note sur les images et les hashtags sous le logo est supprimée.
@@ -136,3 +136,11 @@ Voir `TESTS.md` pour les résultats et limites. Les tests du moteur sont reprodu
 `node tests/active-voters.cjs`
 
 Node n’est nécessaire qu’à ces tests, jamais à l’utilisation ou au déploiement du jeu.
+
+## Version 1.11 — casse des chemins JPEG
+
+Les 30 JPEG utilisent maintenant les noms minuscules déjà enregistrés dans Git (`images/image-01.jpg` à `images/image-30.jpg`). Cela corrige les liens qui fonctionnaient sur macOS mais échouaient sur GitHub Pages. Les 18 PNG gardent leurs noms `Image-31.PNG` à `Image-48.PNG`. Aucun contenu photo ni règle de jeu ne change. Révision des ressources : `20261130-5`.
+
+## Version 1.12 — rejoindre au premier plan
+
+L’accueil présente le nom et le numéro à quatre chiffres avant le bouton principal « Rejoindre la partie ». Ce bouton s’active une fois les deux champs remplis ; Entrée suit ce parcours. Le lien partagé préremplit le numéro. La création reste accessible par un bouton crème dans la section « Tu organises la partie ? » et ne nécessite pas de numéro. La reconnexion conserve l’identité via « Retrouver ma partie ». Pendant une connexion, les actions sont désactivées et le bouton indique « Connexion… ». Version visible : 1.12 ; ressources : 20261130-6.
