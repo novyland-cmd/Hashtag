@@ -1,20 +1,30 @@
 # Validation — 29 novembre 2026
 
-## Tests automatisés du moteur
+## Tests automatisés du moteur — version actuelle
 
-Commande : `node tests/logic.cjs`. **11 tests réussis** sur le fichier livré ; vérification de syntaxe `node --check script.js` réussie.
+Commande : `node tests/logic.cjs`. **16 tests réussis**, ainsi que `node --check script.js`.
 
-1. 75 hashtags uniques.
-2. Minimum de trois joueurs et limite de huit.
-3. Refus d’arrivée tardive, reconnexion avec secret, refus de faux secret.
-4. Majorité relative, attribution des points et révélation idempotente.
-5. Égalité en tête et manche sans vote : zéro point.
-6. Égalité à 5 puis à 6 points, poursuite, puis victoire d’un seul meneur et blocage de la manche suivante.
-7. Modification d’un vote, rejet des valeurs invalides, des joueurs inconnus ou déconnectés et des votes d’anciennes manches.
-8. Vues filtrées : aucun vote adverse, aucun secret ni paquet avant révélation ; votes publics ensuite.
-9. Révélation selon les joueurs connectés ; conservation d’un vote déjà reçu après départ.
-10. Images sans répétition dans chaque paquet de 31, sur plusieurs cycles.
-11. Hashtags sans doublon dans les manches ni répétition à l’intérieur d’un paquet de 75, y compris aux frontières de paquets, sur 50 séries de 100 manches.
+Tests : 75 hashtags uniques ; limites de joueurs ; reconnexion authentifiée et refus d’arrivée tardive ; majorité et comptage unique ; égalité et zéro vote ; poursuite à 5 puis 6 points et victoire ; votes invalides ou périmés ; confidentialité des vues ; déconnexion sans révélation prématurée ; départ volontaire avec suppression du vote secret et ajustement du nombre de votes attendus ; conservation des résultats historiques après départ ; départ et retour au salon ; fermeture par l’hôte sans publication des votes ; paquet images ; paquet hashtags aux frontières de remélange.
+
+## Régression multi-onglets — version 1.3
+
+Commande supplémentaire : `node tests/multitabs.cjs`. Ce test exécute le vrai script d’interface dans trois environnements de page isolés avec un transport PeerJS simulé et deux stockages de session initialement identiques. Avant correction, l’assertion « Les trois onglets doivent être trois joueurs distincts » échouait : la seconde connexion remplaçait la première. Après correction, elle réussit.
+
+Le scénario vérifie : trois joueurs distincts malgré le stockage copié ; refus de remplacer un joueur actif via une reprise depuis une autre page ; attente à 2/3 ; boutons du troisième encore actifs ; aucune donnée de résultat dans les vues de vote ; révélation au troisième vote ; aucune révélation après la disparition réseau d’un joueur sans vote ; révélation explicite par l’hôte ; fin pour tous quand l’hôte quitte. Un seizième test du moteur vérifie aussi que la fonction de révélation elle-même refuse deux votes sur trois, même après une déconnexion.
+
+Un nouveau parcours **réel** entre trois onglets du navigateur intégré a confirmé le compteur 2/3, l’absence de résultats et les choix disponibles au troisième joueur. Ce troisième onglet a été rechargé, puis reconnecté avec « Retrouver la partie » : le vote restait ouvert à 2/3. Sa validation a déclenché la révélation automatique des trois votes distincts, avec égalité et zéro point.
+
+Ce test réel n’a pas été réalisé dans Safari. Le défaut de stockage copié a été reproduit de manière contrôlée ; son lien exact avec le cas signalé sur Safari n’est pas établi. La version 1.3 évite aussi de mélanger d’anciens fichiers JavaScript et des clients de versions incompatibles.
+
+## Nouveaux essais réels — départs et confidentialité
+
+Sur les fichiers actuels, trois onglets ont établi de vraies connexions PeerJS. Le bouton de départ est présent dès le salon et pendant le vote. Après le vote de l’hôte uniquement, le joueur A a quitté : il est retourné à l’accueil, son statut est devenu « A quitté » et le compteur est passé de 1/3 à 1/2, sans montrer de résultats au joueur B. Le bouton « Terminer le vote et révéler » est réservé à l’hôte.
+
+L’hôte a ensuite utilisé « Quitter et terminer la partie » pendant le vote : retour à l’accueil de l’hôte et du joueur B, avec messages explicites de fin. Aucun résultat de cette manche n’a été affiché. Aucune erreur console sur l’hôte pendant ce parcours.
+
+Le délai de 30 secondes après disparition brutale de l’hôte et la fermeture d’onglet physique n’ont pas été exercés dans ce nouveau parcours. La fermeture propre via le bouton a été vérifiée. Les tests de logique couvrent également l’impossibilité de révéler, voter, poursuivre ou rejoindre une partie fermée.
+
+Les essais ci-dessous sont l’historique des versions précédentes. Ils ne remplacent pas les nouveaux essais et les règles actuelles décrites ci-dessus.
 
 ## Essais réels dans le navigateur
 
@@ -60,4 +70,4 @@ L’archive `Images.zip` contient exactement 31 JPEG exploitables, numérotés d
 
 Vérifications effectuées : décodage des 31 fichiers, inspection visuelle d’une planche de contact, présence des 31 noms attendus, absence de doublons binaires, identité SHA-256 entre chaque JPEG source et son fichier livré, cohérence du bandeau et de la documentation, intégrité de l’archive finale. Les images aux proportions différentes sont conservées et le style existant `object-fit: contain` évite leur recadrage.
 
-Le code du jeu et les styles n’ont pas été modifiés lors de cette intégration ; les résultats fonctionnels ci-dessus concernent la version précédemment testée. Aucune nouvelle session multijoueur n’a été exécutée pour ce remplacement des fichiers image.
+Lors du remplacement des images uniquement, le code du jeu et les styles n’avaient pas été modifiés. Les nouvelles règles de départ ont depuis fait l’objet des tests supplémentaires détaillés au début de ce document.
