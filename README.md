@@ -1,4 +1,4 @@
-# #DisLeEnHashtag
+# #LeMeilleurHashtag
 
 Application en français, HTML/CSS/JavaScript vanille sans compilation, pour 3 à 8 joueurs. Jeu de Yvon Landry · NovyLand Games.
 
@@ -14,7 +14,17 @@ Application en français, HTML/CSS/JavaScript vanille sans compilation, pour 3 �
 
 Pour intégrer les hashtags originaux autorisés, remplacer les 75 entrées du tableau puis adapter le bandeau de `index.html` et le commentaire en tête de `script.js`.
 
-## Version 1.7 — meeple Novyland et résumé sur une ligne
+## Version 1.8 — joueurs actifs et nouveau titre
+
+L’application porte désormais le titre **#LeMeilleurHashtag**, dans le logo, le titre de l’onglet et le partage du lien. Le pied de page affiche **Version 1.8 · Cartes sur table**.
+
+Un joueur actif est un joueur **connecté qui n’a pas quitté**. Le compteur et la révélation automatique utilisent la même définition. Un joueur ayant quitté ou marqué déconnecté ne bloque plus la manche. Dès que tous les actifs ont voté, les résultats sont révélés. Ce contrôle se fait à l’arrivée d’un vote, mais aussi après un départ, une fermeture de canal ou l’expiration du délai de présence : aucun nouveau vote n’est nécessaire pour débloquer une manche déjà complète.
+
+Une fermeture de canal détectée peut être traitée immédiatement ; une coupure silencieuse est détectée après environ 20 à 24 secondes avec les battements actuels, tant que la page de l’hôte s’exécute normalement. Les votes validés avant une déconnexion restent comptés. Un départ volontaire retire le vote encore secret. Si un joueur revient avant la révélation et n’a pas encore voté, son vote redevient attendu ; après révélation, il ne peut plus modifier cette manche.
+
+**Mise à jour : remplacer tous les fichiers, recharger les onglets et créer une nouvelle partie.** Le protocole est révisé (`dlh-20261130-2`) afin de refuser le mélange avec les anciennes versions qui appliquaient une autre règle de présence. Le préfixe PeerJS `novyland-dlh-` et les identités locales de reconnexion restent inchangés.
+
+## Historique — version 1.7, meeple et résumé
 
 Le pion décoratif est remplacé par celui de Novyland. `assets/meeple-novy.png` est une version détourée pour s’intégrer sur la feutrine ; `assets/meeple-novy-original.png` conserve le fichier fourni sans modification. La provenance et le prompt de détourage sont dans `assets/meeple-provenance.json`. Les décorations restent masquées sur les plus petits écrans, comme auparavant.
 
@@ -52,9 +62,9 @@ Après remplacement des fichiers sur GitHub Pages, recharger chaque onglet pour 
 
 ## Identités entre onglets — correction conservée depuis la version 1.3
 
-Chaque clic sur « Rejoindre » crée un joueur distinct, même si deux onglets démarrent avec le même stockage de session. Pour retrouver une place après rechargement, utiliser « Retrouver la partie ». Une autre page ne peut plus remplacer silencieusement un joueur encore actif. Le moteur attend le troisième vote d’une partie à trois joueurs ; une simple déconnexion ne suffit pas.
+Chaque clic sur « Rejoindre » crée un joueur distinct, même si deux onglets démarrent avec le même stockage de session. Pour retrouver une place après rechargement, utiliser « Retrouver la partie ». Une autre page ne peut plus remplacer silencieusement un joueur encore actif. Le moteur attend le troisième vote tant que les trois joueurs sont connectés et n’ont pas quitté. Depuis la version 1.8, un joueur déconnecté est retiré des votes attendus.
 
-Après mise à jour du dépôt, **remplacer tous les fichiers de l’application, fermer les anciennes parties, puis recharger chaque onglet**. Le pied de page doit désormais afficher **Version 1.7 · Cartes sur table**. Les références CSS/JavaScript comportent un numéro de version pour éviter de reprendre un ancien fichier du cache. Les échanges réseau incluent aussi une version de protocole ; des versions incompatibles sont refusées avec un message invitant à recharger.
+Après mise à jour du dépôt, **remplacer tous les fichiers de l’application, fermer les anciennes parties, puis recharger chaque onglet**. Le pied de page doit désormais afficher **Version 1.8 · Cartes sur table**. Les références CSS/JavaScript comportent un numéro de version pour éviter de reprendre un ancien fichier du cache. Les échanges réseau incluent aussi une version de protocole ; des versions incompatibles sont refusées avec un message invitant à recharger.
 
 ## GitHub Pages
 
@@ -90,8 +100,8 @@ L’hôte, en tant qu’autorité sur son propre appareil, détient nécessairem
 ## Décisions de règles
 
 - Majorité **relative** : un seul hashtag ayant strictement plus de voix que tous les autres gagne. Une égalité au maximum donne zéro point à tous ; zéro vote donne aussi zéro point.
-- Les votes peuvent être modifiés et validés jusqu’au traitement de la révélation par l’hôte. Le dernier vote validé reçu fait foi. Le moteur refuse lui-même toute révélation automatique tant que tous les participants encore inscrits n’ont pas voté, même si l’un d’eux est déconnecté. Seule l’action explicite de l’hôte peut contourner cette attente. Dès que tous les joueurs connectés ont voté, révélation automatique : le dernier votant n’a alors plus de délai pour changer.
-- Les résultats restent secrets jusqu’au vote de tous les joueurs encore inscrits, ou jusqu’à une action explicite de l’hôte avec « Terminer le vote et révéler ». Une simple déconnexion ne retire personne du nombre de votes attendus et ne déclenche jamais de révélation. Les votes déjà validés restent enregistrés pendant une déconnexion temporaire. En revanche, un départ volontaire retire le joueur de ce nombre et supprime son vote encore secret ; les résultats déjà révélés restent inchangés. Après révélation, « Manche suivante » ouvre le prochain vote. La partie peut continuer avec moins de trois participants après des départs ; trois restent nécessaires pour un nouveau lancement au salon.
+- Les votes peuvent être modifiés et validés jusqu’au traitement de la révélation par l’hôte. Le dernier vote validé reçu fait foi. Le moteur refuse lui-même toute révélation automatique tant que tous les joueurs actifs (connectés et n’ayant pas quitté) n’ont pas voté. Seule l’action explicite de l’hôte peut contourner cette attente. Dès que tous les joueurs connectés ont voté, révélation automatique : le dernier votant n’a alors plus de délai pour changer.
+- Les résultats restent secrets jusqu’au vote de tous les joueurs actifs, ou jusqu’à une action explicite de l’hôte avec « Terminer le vote et révéler ». Dès qu’une déconnexion est détectée, le joueur est retiré du nombre de votes attendus ; cela peut déclencher la révélation si tous les autres actifs ont voté. Les votes déjà validés restent enregistrés pendant une déconnexion temporaire. En revanche, un départ volontaire retire le joueur de ce nombre et supprime son vote encore secret ; les résultats déjà révélés restent inchangés. Après révélation, « Manche suivante » ouvre le prochain vote. La partie peut continuer avec moins de trois participants après des départs ; trois restent nécessaires pour un nouveau lancement au salon.
 - Un joueur seul au meilleur score et ayant au moins 5 points remporte immédiatement la partie sur le plan logique. La manche affiche ses résultats ; « Voir le gagnant » ouvre le classement final. Aucune manche suivante n’est possible après cette victoire.
 - Si plusieurs joueurs partagent le meilleur score à 5 ou plus, tous les joueurs qui n’ont pas quitté continuent jusqu’à ce qu’un seul soit en tête. Un gagnant peut donc terminer à 6, 7 points ou davantage ; le nombre exact reste affiché à côté des cinq pastilles.
 - Le paquet d’images est épuisé avant remélange. Pour les hashtags, les trois cartes restantes après 12 manches sont consommées, puis le paquet est reconstitué pour compléter la manche. Les doublons de cette manche sont différés sans être perdus. Il y a toujours six hashtags distincts.
@@ -110,5 +120,7 @@ Voir `TESTS.md` pour les résultats et limites. Les tests du moteur sont reprodu
 `node tests/logic.cjs`
 
 `node tests/multitabs.cjs`
+
+`node tests/active-voters.cjs`
 
 Node n’est nécessaire qu’à ces tests, jamais à l’utilisation ou au déploiement du jeu.

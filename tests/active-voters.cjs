@@ -1,0 +1,13 @@
+const assert=require('node:assert/strict');
+const {Game}=require('../script.js');
+let count=0;
+const test=(name,fn)=>{fn();count++;console.log('OK',name);};
+function game(){const g=Game.create('h','Hôte','secret-h');for(const id of ['a','b','c','d'])Game.join(g,id,id,'secret-'+id);Game.next(g);return g;}
+test('Un joueur parti et un déconnecté : les trois actifs suffisent',()=>{const g=game();Game.leave(g,'c');g.players.find(p=>p.id==='d').connected=false;Game.vote(g,'h',1,0);Game.vote(g,'a',1,0);assert.equal(Game.ready(g),false);Game.vote(g,'b',1,1);assert.equal(Game.ready(g),true);assert.equal(Game.reveal(g),true);assert.deepEqual(g.result.counts,[2,1,0,0,0,0]);assert.deepEqual(g.players.map(p=>p.score),[1,1,0,0,0]);});
+test('Trois joueurs actifs : deux votes ne révèlent pas',()=>{const g=game();Game.leave(g,'c');g.players[4].connected=false;Game.vote(g,'h',1,0);Game.vote(g,'a',1,0);assert.equal(Game.reveal(g),false);assert.equal(Game.view(g,'b').votes,undefined);assert.equal(g.phase,'vote');});
+test('La perte du dernier joueur attendu débloque les votes actifs',()=>{const g=game();for(const p of g.players.slice(0,4))Game.vote(g,p.id,1,0);assert.equal(Game.ready(g),false);g.players[4].connected=false;assert.equal(Game.ready(g),true);assert.equal(Game.reveal(g),true);assert.equal(Game.reveal(g),false);});
+test('Un vote validé avant une déconnexion reste compté',()=>{const g=game();Game.leave(g,'c');Game.leave(g,'d');Game.vote(g,'h',1,0);Game.vote(g,'a',1,0);g.players[1].connected=false;Game.vote(g,'b',1,1);assert.equal(Game.reveal(g),true);assert.equal(g.result.counts[0],2);assert.equal(g.players[1].score,1);});
+test('Reconnexion avant révélation : son vote redevient attendu',()=>{const g=game();Game.leave(g,'c');Game.leave(g,'d');g.players[2].connected=false;Game.vote(g,'h',1,0);assert.equal(Game.ready(g),false);Game.join(g,'b','b','secret-b');Game.vote(g,'a',1,0);assert.equal(Game.ready(g),false);Game.vote(g,'b',1,1);assert.equal(Game.ready(g),true);});
+test('Reconnexion après révélation : aucun second vote ni point supplémentaire',()=>{const g=game();Game.leave(g,'c');Game.leave(g,'d');g.players[2].connected=false;Game.vote(g,'h',1,0);Game.vote(g,'a',1,0);Game.reveal(g);const scores=g.players.map(p=>p.score);Game.join(g,'b','b','secret-b');assert.equal(Game.vote(g,'b',1,0),false);assert.equal(Game.reveal(g),false);assert.deepEqual(g.players.map(p=>p.score),scores);});
+test('Aucun actif : pas de révélation automatique',()=>{const g=game();g.players.forEach(p=>p.connected=false);assert.equal(Game.ready(g),false);assert.equal(Game.reveal(g),false);});
+console.log(`${count} régressions réussies`);

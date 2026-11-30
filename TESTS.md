@@ -1,6 +1,16 @@
 # Validation — 29 novembre 2026
 
-## Version 1.7 — vérifications actuelles
+## Version 1.8 — régressions de présence
+
+- Le cas « un joueur parti, un déconnecté, tous les actifs ont voté » a été reproduit par un nouveau test sur la version 1.7 : le test échouait, car le joueur déconnecté restait attendu. Il réussit après la correction.
+- **17 tests généraux et 7 nouvelles régressions passent (24 au total)**. Les règles de présence ont été actualisées pour la demande actuelle : seuls les connectés n’ayant pas quitté sont requis. Les tests couvrent le cas mixte, le refus de révéler lorsqu’un actif manque encore, la disparition du dernier joueur attendu, la conservation d’un vote reçu, la reconnexion avant et après révélation et l’absence totale de joueurs actifs.
+- Le scénario de transport simulé vérifie la fermeture de connexion après deux votes, le cas exact avec un joueur ayant quitté et un déconnecté, ainsi qu’une liaison restée ouverte mais silencieuse pendant 21 secondes. Le délai de présence déclenche la révélation sans arrivée d’un nouveau vote ; le joueur actif continue à envoyer ses battements. Le parcours complet jusqu’au podium et à la revanche passe également.
+- Un essai **PeerJS réel** entre trois pages du navigateur de test a confirmé l’attente à 2/3 tant que le troisième était présent. Sa page a été fermée sans voter ; après détection de sa déconnexion, les résultats ont été révélés automatiquement et les deux votants ont gagné un point. L’un des clients utilisait une vue étroite à 320 px de largeur utile. Aucun test sur téléphones physiques ou entre réseaux distincts n’est revendiqué.
+- Le titre de l’onglet et le logo affichent #LeMeilleurHashtag. Contrôle à 320 px : aucune barre horizontale (`scrollWidth === clientWidth`). Le numéro de version est 1.8. Le nouveau protocole interdit le mélange de versions de règles différentes.
+
+Les sections ci-dessous documentent l’historique ; les anciennes assertions imposant d’attendre un joueur déconnecté sont remplacées par les contrôles de la version 1.8.
+
+## Historique — version 1.7
 
 - Les 17 tests du moteur et le scénario multi-onglets passent. Le parcours complet vérifie maintenant les trois champs du résumé dans leur conteneur, les cinq jetons en dessous, le tri des scores, le podium et la revanche.
 - Contrôle visuel à **320 px de largeur utile** sur le HTML produit par le rendu de l’interface : nom, points et statut alignés sur une ligne, jetons sur la ligne suivante, sans débordement du résumé. Le nom « Novyland » reste lisible ; un nom de 24 caractères est abrégé visuellement.
