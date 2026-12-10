@@ -125,6 +125,9 @@ input { width: 100%; min-height: 52px; padding: 12px; background: #fff9e9; color
 form button { width: 100%; margin-top: 18px; }
 .join { border-top: 1px dashed #bba477; margin-top: 28px; padding-top: 4px; }
 .code { color: var(--coral); font-size: 76px; letter-spacing: .08em; margin: 10px 0 20px; }
+.lobby-invitation { display: flex; flex-wrap: wrap; align-items: center; gap: 20px 36px; }
+.invitation-qr { margin: 0; max-width: 100%; text-align: center; color: var(--muted); font-weight: 700; }
+.invitation-qr img { display: block; max-width: min(100%, 190px); height: auto; margin: 0 auto 8px; background: white; image-rendering: pixelated; }
 .roster,.scores { list-style: none; padding: 0; display: grid; gap: 14px; margin: 24px 0 20px; }
 .scores { grid-template-columns: minmax(0,1fr); }
 .player { position: relative; min-width: 0; padding: 14px 20px 20px; color: var(--ink); background: var(--paper-image) center/340px,var(--paper); border: 2px solid #f8e7c1; border-radius: 23px; box-shadow: var(--card-shadow); overflow-wrap: anywhere; }

@@ -546,7 +546,49 @@ if(typeof document!=='undefined') (()=>{
     })));
     return panel;
   }
-  async function share(){const url=new URL(location.href);url.search='';url.searchParams.set('p',code);try{if(navigator.share)await navigator.share({title:'#LeMeilleurHashtag',text:'Rejoins ma partie '+code,url:url.href});else{await navigator.clipboard.writeText(url.href);status('Lien copié !');}}catch(e){if(e.name!=='AbortError')status('Copiez ce lien : '+url.href);}}
+  function invitationUrl() {
+    const url = new URL(location.href);
+    url.search = '';
+    url.hash = '';
+    url.searchParams.set('p', code);
+    return url.href;
+  }
+  async function share(url) {
+    try {
+      if (navigator.share) {
+        await navigator.share({title:'#LeMeilleurHashtag', text:'Rejoins ma partie '+code, url});
+      } else {
+        await navigator.clipboard.writeText(url);
+        status('Lien copié !');
+      }
+    } catch (error) {
+      if (error.name !== 'AbortError') status('Copiez ce lien : '+url);
+    }
+  }
+  function lobbyInvitation() {
+    const url = invitationUrl();
+    const invitation = el('div', undefined, 'lobby-invitation');
+    const details = el('div');
+    details.append(el('p','Numéro de partie'), el('div',code,'code'),
+      button('Partager le lien', () => share(url), 'secondary'));
+    invitation.append(details);
+    if (typeof qrcode === 'function') {
+      try {
+        const qr = qrcode(0, 'M');
+        qr.addData(url);
+        qr.make();
+        const figure = el('figure', undefined, 'invitation-qr');
+        const image = el('img');
+        image.src = qr.createDataURL(6, 24);
+        image.alt = 'Code QR d’invitation à la partie '+code;
+        figure.append(image, el('figcaption','Scannez pour rejoindre'));
+        invitation.append(figure);
+      } catch (error) {
+        console.warn('Impossible de générer le code QR.', error);
+      }
+    }
+    return invitation;
+  }
   function render(){
     if(!state)return;
     const focusKey=document.activeElement?.dataset?.focus;
@@ -561,7 +603,7 @@ if(typeof document!=='undefined') (()=>{
     if(leaveSlot)leaveSlot.replaceChildren(controls);else app.append(controls);
     if(state.phase==='closed'){app.append(el('p','La partie est terminée.','message'));return;}
     if(state.phase==='lobby'){
-      const panel=el('section',undefined,'panel hero');panel.append(el('div','TOUT LE MONDE EST LÀ ?','eyebrow'),el('h1','Le salon'),el('p','Numéro de partie'),el('div',code,'code'),button('Partager le lien',share,'secondary'),scores());
+      const panel=el('section',undefined,'panel hero');panel.append(el('div','TOUT LE MONDE EST LÀ ?','eyebrow'),el('h1','Le salon'),lobbyInvitation(),scores());
       panel.append(el('p',`${Game.activePlayers(state.players).length}/8 joueurs connectés · minimum 3`));
       if(host)panel.append(button('Lancer la partie',()=>action(()=>Game.next(game)),undefined,Game.activePlayers(state.players).length<3));else panel.append(el('p','L’hôte lancera la partie.','muted'));
       app.append(panel);return;

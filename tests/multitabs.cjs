@@ -7,6 +7,7 @@ const fs=require('node:fs');
 const {EventEmitter}=require('node:events');
 const {randomUUID}=require('node:crypto');
 const source=fs.readFileSync(require.resolve('../script.js'),'utf8');
+const qrcode=require('../assets/vendor/qrcode.js');
 const jobs=[];const peers=new Map();const traffic=[];
 let clock=Date.now();
 class TestDate extends Date { static now(){return clock;} }
@@ -32,13 +33,14 @@ class Peer extends EventEmitter {
   destroy(){this.destroyed=true;this.open=false;peers.delete(this.id);this.channels.forEach(c=>c.close());}
   reconnect(){this.open=true;defer(()=>this.emit('open',this.id));}
 }
-function page(initial={},search=''){
+function page(initial={},search='',qrGenerator=qrcode){
   const app=new Element('main'),status=new Element('p');
   const document={activeElement:null,visibilityState:'visible',createElement:t=>new Element(t),addEventListener(){},getElementById(id){if(id==='app')return app;if(id==='status')return status;return nodes(app).find(n=>n.id===id);}};
   const storage=new Map(Object.entries(initial)),intervals=[];
-  const context={document,Peer,Date:TestDate,crypto:{randomUUID},URLSearchParams,URL,location:{search,href:'https://example.test/'},navigator:{},window:{addEventListener(){}},sessionStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},setInterval:fn=>intervals.push(fn),setTimeout:(fn,ms)=>{if(ms<=300)defer(fn);return 1;},clearTimeout(){}};
+  const shared=[];
+  const context={document,Peer,Date:TestDate,crypto:{randomUUID},URLSearchParams,URL,qrcode:qrGenerator,location:{search,href:'https://example.test/Hashtag/'+search+'#accueil'},navigator:{share:data=>shared.push(data.url)},window:{addEventListener(){}},sessionStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},setInterval:fn=>intervals.push(fn),setTimeout:(fn,ms)=>{if(ms<=300)defer(fn);return 1;},clearTimeout(){}};
   vm.runInNewContext(source,context);
-  return {app,status,storage,intervals,field(id,value){const input=document.getElementById(id);input.value=value;input.oninput?.();},click(text){const b=nodes(app).find(n=>n.tagName==='button'&&n.textContent===text);assert(b,`Bouton absent : ${text}`);assert(!b.disabled,`Bouton désactivé : ${text}`);b.onclick();flush();},create(name){this.field('name',name);this.click('Créer une partie');},join(name,room){this.field('name',name);this.field('code',room);const form=nodes(app).find(n=>n.tagName==='form');assert(!nodes(app).find(n=>n.id==='join-submit').disabled);form.onsubmit({preventDefault(){}});flush();},choose(index){const b=nodes(app).filter(n=>n.className==='choice')[index];assert(b&&!b.disabled,'Choix indisponible');b.onclick();flush();},vote(index){this.choose(index);this.click('Valider mon vote');},text(){return nodes(app).map(n=>n.textContent).join(' ');}};
+  return {app,status,storage,intervals,shared,field(id,value){const input=document.getElementById(id);input.value=value;input.oninput?.();},click(text){const b=nodes(app).find(n=>n.tagName==='button'&&n.textContent===text);assert(b,`Bouton absent : ${text}`);assert(!b.disabled,`Bouton désactivé : ${text}`);b.onclick();flush();},create(name){this.field('name',name);this.click('Créer une partie');},join(name,room){this.field('name',name);this.field('code',room);const form=nodes(app).find(n=>n.tagName==='form');assert(!nodes(app).find(n=>n.id==='join-submit').disabled);form.onsubmit({preventDefault(){}});flush();},choose(index){const b=nodes(app).filter(n=>n.className==='choice')[index];assert(b&&!b.disabled,'Choix indisponible');b.onclick();flush();},vote(index){this.choose(index);this.click('Valider mon vote');},text(){return nodes(app).map(n=>n.textContent).join(' ');}};
 }
 // Accueil : entrée dans une partie au premier plan, création séparée.
 const home=page();
@@ -55,7 +57,20 @@ const invite=page({},'?p=4821');assert.equal(homeNode(invite,'code').value,'4821
 assert(homeNode(invite,'join-submit').disabled);invite.field('name','Invité');assert(!homeNode(invite,'join-submit').disabled);
 console.log('OK : accueil orienté jointure, validation des champs, clavier numérique, lien prérempli et Entrée sans création accidentelle.');
 const copied={'dlh-identity':JSON.stringify({id:randomUUID(),token:randomUUID()})};
-const host=page();host.create('Hôte');const room=nodes(host.app).find(n=>n.className==='code').textContent;
+const host=page({},'?p=4821&ancien=1');host.create('Hôte');const room=nodes(host.app).find(n=>n.className==='code').textContent;
+host.click('Partager le lien');
+const [sharedUrl]=host.shared;
+assert.equal(sharedUrl,`https://example.test/Hashtag/?p=${room}`);
+const qrImage=nodes(host.app).find(n=>n.className==='invitation-qr').children[0];
+const expectedQr=qrcode(0,'M');expectedQr.addData(sharedUrl);expectedQr.make();
+assert.equal(qrImage.src,expectedQr.createDataURL(6,24));
+const fromQr=page({},new URL(sharedUrl).search,null);
+assert.equal(homeNode(fromQr,'code').value,room);
+fromQr.join('Invité QR',room);
+assert(fromQr.text().includes('Le salon'));
+assert(!nodes(fromQr.app).some(n=>n.className==='invitation-qr'));
+fromQr.click('Quitter la partie');
+console.log('OK : code QR et partage pointent vers le même salon, et le salon reste accessible si le générateur manque.');
 const a=page(copied),b=page(copied);a.join('Alice',room);b.join('Bob',room);
 assert(host.text().includes('3/8 joueurs connectés'),'Les trois onglets doivent être trois joueurs distincts');
 assert.notEqual(a.storage.get('dlh-identity'),b.storage.get('dlh-identity'),'Les identités copiées doivent être renouvelées lors d’une nouvelle jointure');
