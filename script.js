@@ -359,6 +359,7 @@ if(typeof document!=='undefined') (()=>{
     state=selected=null;
     code=roundKey='';
     save('dlh-room','');
+    draftCode='';
     home();status(message);
   }
   function quit(){
@@ -370,47 +371,72 @@ if(typeof document!=='undefined') (()=>{
       if(exiting){exiting=false;connect(code,'resume');}
     },4000);
   }
+  const invitationCode=new URLSearchParams(location.search).get('p')?.match(/^\d{4}$/)?.[0]||'';
+  let draftName=name, draftCode=invitationCode;
   function updateHomeControls(){
-    const join=$('join-submit'), create=$('create-room'), recover=$('recover-room');
-    if(!join)return;
-    const named=!!$('name').value.trim();
-    join.disabled=connecting||!named||!/^\d{4}$/.test($('code').value);
-    join.textContent=connecting&&!host?'Connexion…':'Rejoindre la partie';
-    join.setAttribute('aria-busy',String(connecting&&!host));
-    create.disabled=connecting;
-    create.textContent=connecting&&host?'Création…':'Créer une partie';
-    if(recover)recover.disabled=connecting;
+    for(const id of ['open-create','open-join','recover-room','back-home']){
+      const control=$(id);
+      if(control)control.disabled=connecting;
+    }
+    const submit=$('join-submit')||$('create-room');
+    if(!submit)return;
+    const joining=submit.id==='join-submit';
+    submit.disabled=connecting||!$('name').value.trim()||(joining&&!/^\d{4}$/.test($('code').value));
+    submit.textContent=connecting?(joining?'Connexion…':'Création…'):(joining?'Rejoindre la partie':'Créer le salon');
+    submit.setAttribute('aria-busy',String(connecting));
   }
-  function home(){
+  function home(mode='menu'){
     document.body?.setAttribute('data-phase','home');
     $('leave-slot')?.replaceChildren(el('span','3–8 joueurs','pill'));
-    app.replaceChildren();const section=el('section',undefined,'panel hero');
-    section.append(el('div','LE JEU DE LA MAJORITÉ','eyebrow'),el('h1','Rejoins la partie !'),el('p','Choisissez votre hashtag en secret. Pensez comme les autres pour marquer 1 point. Le premier seul en tête à 5 points gagne.','intro'));
+    $('status').textContent='';
+    const section=el('section',undefined,'panel hero home-panel');
+    app.replaceChildren(section);
+    const joining=mode==='join';
+    const title=mode==='menu'?'Quel hashtag fera la majorité ?':joining?'Rejoindre une partie':'Créer une partie';
+    section.append(el('div','LE JEU DE LA MAJORITÉ','eyebrow'),el('h1',title));
+    const session=(()=>{try{return JSON.parse(read('dlh-room'));}catch{return null;}})();
+    function addRecovery(){
+      if(!session?.code||!name)return;
+      const recover=button('Retrouver ma partie '+session.code,()=>connect(session.code,'resume'),'secondary');
+      recover.id='recover-room';
+      section.append(recover);
+    }
+    if(mode==='menu'){
+      section.append(el('p','Une image, six hashtags. Votez en secret. Le premier à atteindre 5 points seul en tête gagne !','intro'));
+      const actions=el('div',undefined,'home-actions');
+      const create=button('Créer une partie',()=>home('create'));
+      const join=button('Rejoindre une partie',()=>home('join'));
+      create.id='open-create';join.id='open-join';
+      actions.append(create,join);
+      section.append(actions);
+      addRecovery();
+      return;
+    }
     const form=el('form');
     const label=el('label','Ton nom');label.htmlFor='name';
-    const input=el('input');input.id='name';input.required=true;input.maxLength=24;input.autocomplete='nickname';input.placeholder='Ex. : Yvon';input.value=name;
-    const cl=el('label','Numéro de partie');cl.htmlFor='code';
-    const ci=el('input');ci.id='code';ci.type='text';ci.required=true;ci.inputMode='numeric';ci.pattern='[0-9]{4}';ci.maxLength=4;ci.placeholder='4 chiffres';ci.autocomplete='off';ci.enterKeyHint='go';
-    ci.value=new URLSearchParams(location.search).get('p')?.match(/^\d{4}$/)?.[0]||'';
-    const help=el('p','Demande le numéro à la personne qui organise la partie.','muted home-hint');help.id='code-help';ci.setAttribute('aria-describedby','code-help');
-    const join=el('button','Rejoindre la partie');join.type='submit';join.id='join-submit';
+    const input=el('input');input.id='name';input.required=true;input.maxLength=24;input.autocomplete='nickname';input.placeholder='Ex. : Yvon';input.value=draftName;
+    input.oninput=()=>{draftName=input.value;updateHomeControls();};
+    form.append(label,input);
+    if(joining){
+      const cl=el('label','Numéro de partie');cl.htmlFor='code';
+      const ci=el('input');ci.id='code';ci.type='text';ci.required=true;ci.inputMode='numeric';ci.pattern='[0-9]{4}';ci.maxLength=4;ci.placeholder='4 chiffres';ci.autocomplete='off';ci.enterKeyHint='go';
+      ci.value=draftCode;
+      ci.oninput=()=>{draftCode=ci.value=ci.value.replace(/\D/g,'').slice(0,4);updateHomeControls();};
+      form.append(cl,ci);
+    }
+    const submit=el('button');submit.type='submit';submit.id=joining?'join-submit':'create-room';
+    form.append(submit);
     form.onsubmit=e=>{
       e.preventDefault();
       if(connecting||state||!getName())return;
-      if(!/^\d{4}$/.test(ci.value)){ci.setCustomValidity('Entrez un numéro à 4 chiffres.');ci.reportValidity();return;}
-      startJoin(ci.value);
+      if(!joining)return createRoom();
+      const room=$('code').value;
+      if(/^\d{4}$/.test(room))startJoin(room);
     };
-    input.oninput=updateHomeControls;
-    ci.oninput=()=>{ci.value=ci.value.replace(/\D/g,'').slice(0,4);ci.setCustomValidity('');updateHomeControls();};
-    form.append(label,input,cl,ci,help,join);
-    const session=(()=>{try{return JSON.parse(read('dlh-room'));}catch{return null;}})();
-    if(session&&session.code&&name){
-      const recover=button(`Retrouver ma partie ${session.code}`,()=>{if(getName())connect(session.code,'resume');},'secondary');recover.id='recover-room';form.append(recover);
-    }
-    const organizer=el('div',undefined,'home-organizer');
-    organizer.append(el('p','Tu organises la partie ?','organizer-label'));
-    const create=button('Créer une partie',()=>{if(!connecting&&getName())createRoom();},'secondary');create.id='create-room';organizer.append(create);
-    form.append(organizer);section.append(form);app.append(section);updateHomeControls();
+    const back=button('Retour',()=>home(),'secondary');back.id='back-home';
+    section.append(form,back);
+    if(session?.code===draftCode&&joining)addRecovery();
+    updateHomeControls();
   }
   const server = ['localhost','127.0.0.1'].includes(location.hostname)
     ? 'ws://127.0.0.1:8787' : 'wss://hashtag-api.novyland.workers.dev';
@@ -451,8 +477,8 @@ if(typeof document!=='undefined') (()=>{
         selected=null;
         roundKey='';
         hostRevealArmed=false;
-        home();
-        $('code').value=code;
+        draftCode=code;
+        home(type==='join'?'join':'menu');
         status('Serveur injoignable après 4 essais. Vérifiez Internet puis réessayez.');
         return;
       }
@@ -664,5 +690,5 @@ if(typeof document!=='undefined') (()=>{
     if(conn){const old=conn;conn=null;old.close();online=false;}
   });
   window.addEventListener('pageshow',e=>{if(e.persisted){if(state)connect(code,'resume');else home();}});
-  home();
+  home(invitationCode?'join':'menu');
 })();
