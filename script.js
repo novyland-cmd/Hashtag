@@ -201,7 +201,7 @@ const IMAGE_FILES = [
   "images/Image-48.PNG"
 ];
 
-const PROTOCOL = 'dlh-20261130-4';
+const PROTOCOL = 'dlh-1.13';
 
 // Moteur indépendant du navigateur, également utilisé par les tests Node.
 const Game = (() => {
@@ -323,7 +323,10 @@ if(typeof document!=='undefined') (()=>{
   // L’identité et le secret restent dans CET onglet, jamais dans les vues publiques.
   const read=key=>{try{return sessionStorage.getItem(key);}catch{return null;}};
   const save=(key,value)=>{try{sessionStorage.setItem(key,value);}catch{/* Session volatile si stockage bloqué. */}};
-  const uuid=()=>crypto.randomUUID();
+  const uuid=()=>crypto.randomUUID?.() || 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{
+    const n=crypto.getRandomValues(new Uint8Array(1))[0]&15;
+    return (c==='x'?n:(n&3)|8).toString(16);
+  });
   let identity=(()=>{try {return JSON.parse(read('dlh-identity'))||null;}catch{return null;}})()||{id:uuid(),token:uuid()};
   save('dlh-identity',JSON.stringify(identity));
   const pageId=uuid(); // Stable pendant les reconnexions de cette page uniquement.
@@ -337,29 +340,35 @@ if(typeof document!=='undefined') (()=>{
     // autre onglet. « Retrouver la partie » conserve, lui, l’identité existante.
     newIdentity();joinRoom(room);
   }
-  let peer=null, conn=null, game=null, state=null, host=false, code='', name=read('dlh-name')||'';
-  let selected=null, roundKey='', retryTimer=null, connecting=false, lastHost=0, online=false, fatal=false;
-  let hostSeenAt=0, exiting=false, hostRevealArmed=false;
-  const links=new Map(), pending=new Set();
+  let conn=null, state=null, host=false, code='', name=read('dlh-name')||'';
+  let selected=null, roundKey='', retryTimer=null, connecting=false, lastServer=0, online=false;
+  let exiting=false, hostRevealArmed=false;
   function status(s){if($('status').textContent!==s)$('status').textContent=s;updateHomeControls();}
   function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;}
   function button(text,fn,cls,disabled=false){const b=el('button',text,cls);b.type='button';b.disabled=disabled;b.onclick=fn;return b;}
-  function send(c,data){if(c?.open){try{c.send(data);}catch{status('Connexion perdue. Reconnexion en cours…');}}}
+  function send(data){
+    if(conn?.readyState===1)conn.send(JSON.stringify(data));
+  }
   function getName(){const n=$('name').value.trim().slice(0,24);if(!n){$('name').reportValidity();return null;} name=n;save('dlh-name',name);return name;}
   function finish(message) {
-    // Invalider les callbacks avant de fermer les canaux pour éviter les retries.
-    fatal=true; exiting=false; online=false; connecting=false;
-    clearTimeout(retryTimer); const oldPeer=peer;peer=null;conn=null;
-    links.clear();pending.clear();game=null;state=null;code='';host=false;
-    selected=null;roundKey='';hostSeenAt=0;hostRevealArmed=false;save('dlh-room','');
-    oldPeer?.destroy();home();status(message);
+    clearTimeout(retryTimer);
+    const old=conn;
+    conn=null;
+    old?.close();
+    exiting=online=connecting=host=hostRevealArmed=false;
+    state=selected=null;
+    code=roundKey='';
+    save('dlh-room','');
+    home();status(message);
   }
-  function quit() {
-    if(exiting)return;const wasHost=host;exiting=true;fatal=true;clearTimeout(retryTimer);
-    if(host&&game){Game.close(game);publish();}
-    else send(conn,{type:'leave'});
-    // Donner au canal fiable le temps de transmettre la notification.
-    setTimeout(()=>{if(exiting)finish(wasHost?'Vous avez terminé la partie pour tous.':'Vous avez quitté la partie.');},300);
+  function quit(){
+    if(exiting)return;
+    if(!online){status('Attendez la reconnexion pour quitter la partie.');return;}
+    exiting=true;
+    send({type:'leave'});
+    setTimeout(()=>{
+      if(exiting){exiting=false;connect(code,'resume');}
+    },4000);
   }
   function updateHomeControls(){
     const join=$('join-submit'), create=$('create-room'), recover=$('recover-room');
@@ -395,97 +404,100 @@ if(typeof document!=='undefined') (()=>{
     ci.oninput=()=>{ci.value=ci.value.replace(/\D/g,'').slice(0,4);ci.setCustomValidity('');updateHomeControls();};
     form.append(label,input,cl,ci,help,join);
     const session=(()=>{try{return JSON.parse(read('dlh-room'));}catch{return null;}})();
-    if(session&&!session.host&&session.code&&name){
-      const recover=button(`Retrouver ma partie ${session.code}`,()=>{if(getName())joinRoom(session.code);},'secondary');recover.id='recover-room';form.append(recover);
+    if(session&&session.code&&name){
+      const recover=button(`Retrouver ma partie ${session.code}`,()=>{if(getName())connect(session.code,'resume');},'secondary');recover.id='recover-room';form.append(recover);
     }
     const organizer=el('div',undefined,'home-organizer');
     organizer.append(el('p','Tu organises la partie ?','organizer-label'));
     const create=button('Créer une partie',()=>{if(!connecting&&getName())createRoom();},'secondary');create.id='create-room';organizer.append(create);
     form.append(organizer);section.append(form);app.append(section);updateHomeControls();
   }
-  function peerAvailable(){if(typeof Peer==='undefined'){status('PeerJS indisponible. Vérifiez Internet puis rechargez la page.');return false;}return true;}
-  function createRoom(attempt=0){
-    if(!peerAvailable())return;if((connecting||game)&&attempt===0)return;
-    clearTimeout(retryTimer);if(attempt===0){if(peer)peer.destroy();newIdentity();}
-    host=true;fatal=false;exiting=false;connecting=true;status('Création de la partie…');code=String(1000+Math.floor(Math.random()*9000));
-    const current=new Peer('novyland-dlh-'+code);peer=current;
-    const timeout=setTimeout(()=>{if(connecting&&peer===current){current.destroy();connecting=false;status('Service de connexion injoignable. Réessayez.');}},15000);
-    current.on('open',()=>{clearTimeout(timeout);if(peer!==current||fatal)return;connecting=false;online=true;if(game){status('Connexion rétablie.');publish();return;}game=Game.create(identity.id,name,identity.token);save('dlh-room',JSON.stringify({code,host:true}));status('Partagez le numéro avec vos amis.');publish();});
-    current.on('connection',accept);
-    current.on('error',e=>{clearTimeout(timeout);if(peer!==current)return;if(e.type==='unavailable-id'&&!game&&attempt<20){current.destroy();createRoom(attempt+1);return;}connecting=false;status('Création ou connexion impossible. Vérifiez Internet et réessayez.');});
-    current.on('disconnected',()=>{online=false;status('Signalisation perdue. Reconnexion en cours…');setTimeout(()=>{if(peer===current&&!current.destroyed)current.reconnect();},2000);});
+  const server = ['localhost','127.0.0.1'].includes(location.hostname)
+    ? 'ws://127.0.0.1:8787' : 'wss://hashtag-api.novyland.workers.dev';
+
+  function createRoom(){
+    newIdentity();
+    connect(String(1000+Math.floor(Math.random()*9000)),'create');
   }
-  function accept(c){
-    // Connexion non authentifiée : ne jamais envoyer l’état avant join.
-    if(!game||game.phase==='closed'||exiting){c.close();return;}
-    if(pending.size>=16){c.close();return;}pending.add(c);
-    let pid=null,last=Date.now();
-    const timeout=setTimeout(()=>{if(!pid)c.close();pending.delete(c);},10000);
-    c.on('data',m=>{
-      if(!game||exiting||!m||typeof m!=='object')return;
-      if(!pid){
-        if(m.type!=='join')return;
-        if(m.protocol!==PROTOCOL){send(c,{type:'reject',message:'Version du jeu incompatible. Rechargez tous les onglets avec la dernière version.'});setTimeout(()=>c.close(),300);return;}
-        if(typeof m.id!=='string'||m.id.length>80||typeof m.token!=='string'||m.token.length<30||m.token.length>80||typeof m.name!=='string'||!m.name.trim()||m.id===identity.id){send(c,{type:'reject',message:'Identité de joueur invalide.'});return;}
-        const previous=links.get(m.id);
-        if(previous?.c.open&&previous.pageId!==m.pageId&&Date.now()-previous.last<20000){
-          send(c,{type:'reject',message:'Ce joueur est déjà actif dans un autre onglet. Au salon, utilisez Rejoindre pour créer un joueur distinct.'});setTimeout(()=>c.close(),300);return;
+  function joinRoom(room){connect(room,'join');}
+
+  function connect(room,type,attempt=0,collisions=0){
+    clearTimeout(retryTimer);
+    const old=conn;
+    conn=null;
+    old?.close();
+    code=room;
+    if(type==='create'||type==='join')save('dlh-room',JSON.stringify({code,host:type==='create'}));
+    connecting=true;
+    online=false;
+    if(!state)host=type==='create';
+    status(attempt ? 'Reconnexion… ('+attempt+'/3)' : 'Connexion à la partie…');
+    let socket;
+    try { socket=new WebSocket(server+'/rooms/'+code); }
+    catch { connecting=false;status('Connexion bloquée. Essayez un autre navigateur.');return; }
+    conn=socket;
+    const timer=setTimeout(lost,12000);
+    function lost(){
+      clearTimeout(timer);
+      if(conn!==socket)return;
+      conn=null;
+      socket.close();
+      online=false;
+      if(exiting)return;
+      if(state)render();
+      if(attempt>=3){
+        connecting=false;
+        state=null;
+        selected=null;
+        roundKey='';
+        hostRevealArmed=false;
+        home();
+        $('code').value=code;
+        status('Serveur injoignable après 4 essais. Vérifiez Internet puis réessayez.');
+        return;
+      }
+      status('Connexion interrompue. Nouvelle tentative…');
+      retryTimer=setTimeout(()=>connect(room,state?'resume':type,attempt+1,collisions),2000);
+    }
+    socket.onclose=lost;
+    socket.onerror=lost;
+    socket.onopen=()=>{
+      if(conn===socket)send({type,protocol:PROTOCOL,pageId,...identity,name});
+    };
+    socket.onmessage=event=>{
+      if(conn!==socket)return;
+      const m=JSON.parse(event.data);
+      clearTimeout(timer);
+      lastServer=Date.now();
+      if(m.type==='reject'){
+        if(m.collision && type==='create' && collisions<12){
+          connect(String(1000+Math.floor(Math.random()*9000)),type,0,collisions+1);
+          return;
         }
-        const error=Game.join(game,m.id,m.name.trim().slice(0,24),m.token);
-        if(error){send(c,{type:'reject',message:error});setTimeout(()=>c.close(),300);return;}
-        pid=m.id;clearTimeout(timeout);pending.delete(c);
-        const old=links.get(pid);links.set(pid,{c,last:Date.now(),pageId:m.pageId});if(old&&old.c!==c)old.c.close();
-        publish();return;
+        if(type==='resume' && !state && m.active){
+          conn=null;socket.close();connecting=false;status(m.message);return;
+        }
+        finish(m.message);return;
       }
-      if(links.get(pid)?.c!==c)return;
-      last=Date.now();links.get(pid).last=last;
-      if(m.type==='leave'){
-        Game.leave(game,pid);links.delete(pid);send(c,{type:'left'});
-        if(Game.ready(game))Game.reveal(game);publish();
-        setTimeout(()=>c.close(),300);return;
+      if(m.type==='closed'||m.type==='left'){
+        finish(m.type==='left'?'Vous avez quitté la partie.':'La partie est terminée.');return;
       }
-      if(m.type==='ping'){send(c,{type:'pong'});return;}
-      if(m.type==='vote'&&Game.vote(game,pid,m.round,m.choice)){if(Game.ready(game))Game.reveal(game);publish();}
-    });
-    const lost=()=>{clearTimeout(timeout);pending.delete(c);if(game&&pid&&links.get(pid)?.c===c){links.delete(pid);const p=game.players.find(x=>x.id===pid);p.connected=false;publish();}};
-    c.on('close',lost);c.on('error',lost);
+      if(m.type!=='state')return;
+      host=m.host;
+      state=m.state;
+      connecting=false;
+      online=true;
+      save('dlh-room',JSON.stringify({code,host}));
+      status('Connecté à la partie '+code);
+      render();
+    };
   }
-  function joinRoom(room){
-    if(!peerAvailable()||connecting)return;host=false;code=room;fatal=false;connecting=true;status('Connexion à la partie…');
-    if(peer)peer.destroy();peer=new Peer();const current=peer;
-    const timeout=setTimeout(()=>{if(peer===current&&connecting){connecting=false;status('Numéro inconnu ou hôte injoignable. Nouvelle tentative…');scheduleRetry();}},12000);
-    current.on('open',()=>{clearTimeout(timeout);if(peer===current)connectHost();});
-    current.on('error',e=>{clearTimeout(timeout);if(peer!==current)return;connecting=false;if(fatal)return;status(e.type==='peer-unavailable'?'Numéro inconnu ou hôte injoignable. Reconnexion en cours…':'Connexion perdue. Reconnexion en cours…');scheduleRetry();});
-    current.on('disconnected',()=>{if(peer!==current)return;connecting=false;if(!current.destroyed)current.reconnect();scheduleRetry();});
+  function action(type){
+    if(online && state)send({type,phase:state.phase,round:state.round});
   }
-  function connectHost(){
-    if(!peer?.open||fatal)return;
-    if(conn){const old=conn;conn=null;old.close();}
-    const c=peer.connect('novyland-dlh-'+code,{reliable:true});conn=c;lastHost=Date.now();
-    const handshake=setTimeout(()=>{if(conn===c&&!online){connecting=false;status('Numéro inconnu ou hôte injoignable. Reconnexion en cours…');conn=null;c.close();scheduleRetry();}},12000);
-    c.on('open',()=>{if(conn!==c)return;send(c,{type:'join',protocol:PROTOCOL,pageId,...identity,name});});
-    c.on('data',m=>{
-      if(conn!==c||!m||typeof m!=='object')return;lastHost=Date.now();hostSeenAt=lastHost;
-      if(m.type==='left'){finish('Vous avez quitté la partie.');return;}
-      if(m.type==='reject'){clearTimeout(handshake);fatal=true;connecting=false;online=false;clearTimeout(retryTimer);status(m.message);c.close();return;}
-      if(m.type==='state'){
-        if(m.protocol!==PROTOCOL){finish('Version du jeu incompatible. Rechargez tous les onglets avec la dernière version.');return;}
-        clearTimeout(handshake);connecting=false;online=true;clearTimeout(retryTimer);save('dlh-room',JSON.stringify({code,host:false}));
-        if(m.state.phase==='closed'){finish('L’hôte a quitté : la partie est terminée.');return;}
-        state=m.state;status('Connecté à la partie '+code);render();
-      }
-    });
-    const lost=()=>{clearTimeout(handshake);if(conn!==c||fatal)return;online=false;connecting=false;status('Connexion perdue. Reconnexion en cours…');render();scheduleRetry();};
-    c.on('close',lost);c.on('error',lost);
+  function submitVote(){
+    if(online && selected!==null)send({type:'vote',phase:state.phase,round:state.round,choice:selected});
   }
-  function scheduleRetry(){clearTimeout(retryTimer);if(fatal||host)return;retryTimer=setTimeout(()=>{if(peer?.open)connectHost();else joinRoom(code);},2500);}
-  function publish(){if(!game)return;
-    // Une coupure ne modifie jamais la liste des votes attendus. Seules les
-    // validations, les départs volontaires et les décisions de l’hôte la règlent.
-    if(Game.ready(game))Game.reveal(game);
-    state=Game.view(game,identity.id);render();links.forEach(({c},id)=>send(c,{type:'state',protocol:PROTOCOL,state:Game.view(game,id)}));}
-  function action(fn){if(host&&game){fn();publish();}}
-  function submitVote(){if(selected===null)return;if(host)action(()=>{Game.vote(game,identity.id,game.round,selected);if(Game.ready(game))Game.reveal(game);});else send(conn,{type:'vote',round:state.round,choice:selected});}
   function scores(){
     const list=el('ul',undefined,'scores');
     list.setAttribute('aria-label','Joueurs classés par nombre de points décroissant');
@@ -539,11 +551,7 @@ if(typeof document!=='undefined') (()=>{
       Game.ranking(departed).forEach(p=>list.append(el('li',`${p.name} — ${p.score} points · A quitté`)));
       panel.append(list);
     }
-    if(host)panel.append(button('Rejouer avec les mêmes joueurs',()=>action(()=>{
-      game.players=game.players.filter(p=>!p.left);game.players.forEach(p=>p.score=0);
-      game.winner=null;game.phase='lobby';game.round=0;game.votes={};
-      game.images=new Game.Deck(IMAGE_FILES.map((_,i)=>i+1));game.tags=new Game.Deck(HASHTAGS);
-    })));
+    if(host)panel.append(button('Rejouer avec les mêmes joueurs',()=>action('restart')));
     return panel;
   }
   function invitationUrl() {
@@ -605,7 +613,7 @@ if(typeof document!=='undefined') (()=>{
     if(state.phase==='lobby'){
       const panel=el('section',undefined,'panel hero');panel.append(el('div','TOUT LE MONDE EST LÀ ?','eyebrow'),el('h1','Le salon'),lobbyInvitation(),scores());
       panel.append(el('p',`${Game.activePlayers(state.players).length}/8 joueurs connectés · minimum 3`));
-      if(host)panel.append(button('Lancer la partie',()=>action(()=>Game.next(game)),undefined,Game.activePlayers(state.players).length<3));else panel.append(el('p','L’hôte lancera la partie.','muted'));
+      if(host)panel.append(button('Lancer la partie',()=>action('next'),undefined,Game.activePlayers(state.players).length<3));else panel.append(el('p','L’hôte lancera la partie.','muted'));
       app.append(panel);return;
     }
     if(state.phase==='end'){app.append(victoryScreen());return;}
@@ -619,19 +627,19 @@ if(typeof document!=='undefined') (()=>{
     figure.append(el('figcaption','Image '+state.image),img);grid.append(figure);const right=el('section',undefined,'choices');
     if(state.phase==='vote'){
       right.append(el('h2','Quel hashtag est le meilleur\u00a0?'));
-      state.options.forEach((tag,i)=>{const b=button('',()=>{selected=i;render();},'choice',(!online&&!host)||!state.players.some(p=>p.id===identity.id&&p.expected));b.dataset.focus='choice-'+i;b.setAttribute('aria-pressed',String(selected===i));b.setAttribute('aria-label',`${i+1}. ${tag}`);b.append(el('span',String(i+1),'badge'),el('span',tag));right.append(b);});
-      const b=button(state.ownVote===null?'Valider mon vote':'Changer mon vote',submitVote,'pink',selected===null||selected===state.ownVote||(!host&&!online)||!state.players.some(p=>p.id===identity.id&&p.expected));b.dataset.focus='submit';right.append(b);
+      state.options.forEach((tag,i)=>{const b=button('',()=>{selected=i;render();},'choice',!online||!state.players.some(p=>p.id===identity.id&&p.expected));b.dataset.focus='choice-'+i;b.setAttribute('aria-pressed',String(selected===i));b.setAttribute('aria-label',`${i+1}. ${tag}`);b.append(el('span',String(i+1),'badge'),el('span',tag));right.append(b);});
+      const b=button(state.ownVote===null?'Valider mon vote':'Changer mon vote',submitVote,'pink',selected===null||selected===state.ownVote||!online||!state.players.some(p=>p.id===identity.id&&p.expected));b.dataset.focus='submit';right.append(b);
       const me=state.players.find(p=>p.id===identity.id);
       if(me&&!me.expected)right.append(el('p','Cette manche continue sans vous. Vous pourrez participer à la prochaine.','message'));
       if(state.ownVote!==null)right.append(el('p',`Vote enregistré : ${state.ownVote+1}. Modifiable jusqu’à la révélation.`,'muted'));
       const waiting=state.players.filter(p=>p.expected&&!p.left&&!p.connected&&!p.voted);
       if(waiting.length){
         right.append(el('p',`Validation attendue : ${waiting.map(p=>p.name).join(', ')}. Une déconnexion ne valide pas un vote.`,'message'));
-        if(host)right.append(button('Continuer sans les joueurs déconnectés',()=>action(()=>Game.skipDisconnected(game)),'secondary'));
+        if(host)right.append(button('Continuer sans les joueurs déconnectés',()=>action('skip'),'secondary'));
       }
       if(host){
         if(hostRevealArmed){
-          right.append(el('p','Des votes peuvent manquer. Confirmez-vous la révélation immédiate ?','message'),button('Confirmer la révélation',()=>action(()=>{hostRevealArmed=false;Game.reveal(game,true);}),'secondary'),button('Attendre les validations',()=>{hostRevealArmed=false;render();},'secondary'));
+          right.append(el('p','Des votes peuvent manquer. Confirmez-vous la révélation immédiate ?','message'),button('Confirmer la révélation',()=>{hostRevealArmed=false;action('reveal');},'secondary'),button('Attendre les validations',()=>{hostRevealArmed=false;render();},'secondary'));
         }else right.append(button('Terminer le vote et révéler',()=>{hostRevealArmed=true;render();},'secondary'));
       }
     }else{
@@ -639,23 +647,22 @@ if(typeof document!=='undefined') (()=>{
       right.append(el('h2','Les votes sont révélés'),el('p',winning===null?'Égalité ou aucun vote : personne ne marque.':`${state.options[winning]} remporte la manche ! +1 pour ses votants.`,'message'));
       state.options.forEach((tag,i)=>{const row=el('div',undefined,'result'+(winning===i?' winner':''));row.append(el('strong',`${i+1}. ${tag} · ${state.result.counts[i]} vote(s)`));const bar=el('div',undefined,'bar');bar.setAttribute('aria-hidden','true');const fill=el('span');fill.style.width=(state.result.counts[i]/state.players.length*100)+'%';bar.append(fill);row.append(bar,el('p',state.players.filter(p=>state.votes[p.id]===i).map(p=>p.name).join(', ')||'Aucun vote'));right.append(row);});
       if(!state.winner&&Math.max(...state.players.map(p=>p.score))>=5)right.append(el('p','Égalité en tête à 5 points ou plus : on continue jusqu’à un seul meneur.','message'));
-      if(host)right.append(button(state.winner?'Voir le gagnant':'Manche suivante',()=>action(()=>{if(game.winner)game.phase='end';else Game.next(game);})));else right.append(el('p','L’hôte poursuit la partie.','muted'));
+      if(host)right.append(button(state.winner?'Voir le gagnant':'Manche suivante',()=>action('next')));else right.append(el('p','L’hôte poursuit la partie.','muted'));
     }
     grid.append(right);app.append(grid);if(focusKey)app.querySelector(`[data-focus="${focusKey}"]`)?.focus({preventScroll:true});
   }
-  // Heartbeats : une connexion WebRTC peut sembler ouverte après une mise en veille.
-  setInterval(()=>{
-    const now=Date.now();
-    if(!host&&state&&hostSeenAt&&now-hostSeenAt>30000&&!exiting){finish('L’hôte est parti ou reste injoignable : la partie est terminée.');return;}
-    if(host&&game){let changed=false;links.forEach((link,id)=>{if(now-link.last>20000){links.delete(id);link.c.close();const player=game.players.find(p=>p.id===id);if(player)player.connected=false;changed=true;}});if(changed)publish();}
-    else if(conn?.open&&!fatal){send(conn,{type:'ping'});if(now-lastHost>14000){online=false;connecting=false;status('Connexion perdue. Reconnexion en cours…');render();connectHost();}}
-  },4000);
-  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!host&&code&&!fatal){connecting=false;if(peer?.open)connectHost();else joinRoom(code);}});
-  window.addEventListener('online',()=>{if(!host&&code&&!fatal){connecting=false;scheduleRetry();}});
-  // La fermeture/recharge de l’hôte termine la session. Cet envoi est best
-  // effort : en cas de coupure brutale, les clients terminent après 30 secondes.
-  window.addEventListener('pagehide',event=>{
-    if(host&&game&&!event.persisted){Game.close(game);links.forEach(({c},id)=>send(c,{type:'state',protocol:PROTOCOL,state:Game.view(game,id)}));}
+  function heartbeat(){
+    if(!state||exiting||!online)return;
+    if(Date.now()-lastServer>15000)connect(code,'resume');
+    else send({type:'ping'});
+  }
+  setInterval(heartbeat,5000);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')heartbeat();});
+  window.addEventListener('online',heartbeat);
+  window.addEventListener('pagehide',()=>{
+    clearTimeout(retryTimer);connecting=false;
+    if(conn){const old=conn;conn=null;old.close();online=false;}
   });
+  window.addEventListener('pageshow',e=>{if(e.persisted){if(state)connect(code,'resume');else home();}});
   home();
 })();

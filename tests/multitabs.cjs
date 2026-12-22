@@ -1,10 +1,10 @@
 /* Régression de l’interface et du transport : trois pages avec sessionStorage
    initialement copié, comme peut le faire une duplication d’onglet.
-   Transport PeerJS simulé, sans dépendance et sans connexion externe. */
+   WebSocket simulé avec le serveur de jeu réel, sans dépendance et sans connexion externe. */
 const assert=require('node:assert/strict');
 const vm=require('node:vm');
 const fs=require('node:fs');
-const {EventEmitter}=require('node:events');
+const {Room}=require('../server/room.cjs');
 const {randomUUID}=require('node:crypto');
 const source=fs.readFileSync(require.resolve('../script.js'),'utf8');
 const qrcode=require('../assets/vendor/qrcode.js');
@@ -22,23 +22,38 @@ class Element {
   querySelector(){return null;}
 }
 function nodes(root){return [root,...root.children.flatMap(nodes)];}
-class Channel extends EventEmitter {
-  constructor(peer){super();this.peer=peer;this.open=false;}
-  send(data){if(!this.open)throw new Error('canal fermé');const copy=structuredClone(data);traffic.push(copy);defer(()=>{if(this.other.open)this.other.emit('data',copy);});}
-  close(){if(!this.open)return;this.open=false;const other=this.other;other.open=false;defer(()=>{this.emit('close');other.emit('close');});}
+const rooms=new Map();
+class WebSocket {
+  constructor(url){
+    if(!rooms.has(url))rooms.set(url,new Room(null,()=>{},()=>clock));
+    this.room=rooms.get(url);
+    this.readyState=1;
+    this.server={
+      readyState:1,
+      send:data=>{traffic.push(JSON.parse(data));defer(()=>this.onmessage({data}));},
+      close:()=>this.close()
+    };
+    peers.set(this,this);
+    defer(()=>this.onopen());
+  }
+  send(data){
+    const m=JSON.parse(data);
+    traffic.push(m);
+    defer(()=>this.room.receive(this.server,m));
+  }
+  close(){
+    if(this.readyState!==1)return;
+    this.server.readyState=this.readyState=3;
+    peers.delete(this);
+    defer(()=>{this.room.disconnect(this.server);this.onclose();});
+  }
 }
-class Peer extends EventEmitter {
-  constructor(id=randomUUID()){super();this.id=id;this.open=false;this.destroyed=false;this.channels=[];peers.set(id,this);defer(()=>{this.open=true;this.emit('open',id);});}
-  connect(id){const dest=peers.get(id),a=new Channel(id);this.channels.push(a);if(!dest){defer(()=>this.emit('error',{type:'peer-unavailable'}));return a;}const b=new Channel(this.id);a.other=b;b.other=a;dest.channels.push(b);defer(()=>{dest.emit('connection',b);a.open=b.open=true;a.emit('open');b.emit('open');});return a;}
-  destroy(){this.destroyed=true;this.open=false;peers.delete(this.id);this.channels.forEach(c=>c.close());}
-  reconnect(){this.open=true;defer(()=>this.emit('open',this.id));}
-}
-function page(initial={},search='',qrGenerator=qrcode){
+function page(initial={},search='',qrGenerator=qrcode,Socket=WebSocket){
   const app=new Element('main'),status=new Element('p');
   const document={activeElement:null,visibilityState:'visible',createElement:t=>new Element(t),addEventListener(){},getElementById(id){if(id==='app')return app;if(id==='status')return status;return nodes(app).find(n=>n.id===id);}};
   const storage=new Map(Object.entries(initial)),intervals=[];
   const shared=[];
-  const context={document,Peer,Date:TestDate,crypto:{randomUUID},URLSearchParams,URL,qrcode:qrGenerator,location:{search,href:'https://example.test/Hashtag/'+search+'#accueil'},navigator:{share:data=>shared.push(data.url)},window:{addEventListener(){}},sessionStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},setInterval:fn=>intervals.push(fn),setTimeout:(fn,ms)=>{if(ms<=300)defer(fn);return 1;},clearTimeout(){}};
+  const context={document,WebSocket:Socket,Date:TestDate,crypto:{randomUUID},URLSearchParams,URL,qrcode:qrGenerator,location:{search,href:'https://example.test/Hashtag/'+search+'#accueil'},navigator:{share:data=>shared.push(data.url)},window:{addEventListener(){}},sessionStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},setInterval:fn=>intervals.push(fn),setTimeout:(fn,ms)=>{if(ms<=300||Socket!==WebSocket)defer(fn);return 1;},clearTimeout(){}};
   vm.runInNewContext(source,context);
   return {app,status,storage,intervals,shared,field(id,value){const input=document.getElementById(id);input.value=value;input.oninput?.();},click(text){const b=nodes(app).find(n=>n.tagName==='button'&&n.textContent===text);assert(b,`Bouton absent : ${text}`);assert(!b.disabled,`Bouton désactivé : ${text}`);b.onclick();flush();},create(name){this.field('name',name);this.click('Créer une partie');},join(name,room){this.field('name',name);this.field('code',room);const form=nodes(app).find(n=>n.tagName==='form');assert(!nodes(app).find(n=>n.id==='join-submit').disabled);form.onsubmit({preventDefault(){}});flush();},choose(index){const b=nodes(app).filter(n=>n.className==='choice')[index];assert(b&&!b.disabled,'Choix indisponible');b.onclick();flush();},vote(index){this.choose(index);this.click('Valider mon vote');},text(){return nodes(app).map(n=>n.textContent).join(' ');}};
 }
@@ -85,8 +100,8 @@ const sentBeforeChoice=traffic.filter(m=>m.type==='vote').length;b.choose(2);ass
 host.click('Manche suivante');host.vote(0);a.vote(0);
 // La coupure du troisième joueur ne vaut pas validation de sa réponse.
 // Les deux clients actifs sont créés dans l’ordre Alice puis Bob.
-const activeGuests=[...peers.values()].filter(p=>p.channels.some(c=>c.peer.startsWith('novyland-dlh-')&&c.open));
-assert.equal(activeGuests.length,2);activeGuests[1].destroy();flush();
+const activeGuests=[...peers.values()].filter(p=>p.room.game?.players[0].id!==p.room.clients.get(p.server)?.id);
+assert.equal(activeGuests.length,2);activeGuests[1].close();flush();
 assert(!host.text().includes('Les votes sont révélés'));
 assert(host.text().includes('2/3 ont validé leur vote'));
 host.click('Continuer sans les joueurs déconnectés');assert(a.text().includes('Les votes sont révélés'));
@@ -144,7 +159,7 @@ const mixedA=page(),mixedB=page(),departed=page(),offline=page();
 mixedA.join('Alice',mixedRoom);mixedB.join('Bob',mixedRoom);departed.join('Parti',mixedRoom);offline.join('Hors ligne',mixedRoom);
 const offlinePeer=[...peers.values()].at(-1);
 mixedHost.click('Lancer la partie');departed.click('Quitter la partie');
-mixedHost.vote(0);mixedA.vote(0);offlinePeer.destroy();flush();
+mixedHost.vote(0);mixedA.vote(0);offlinePeer.close();flush();
 assert(mixedHost.text().includes('2/4 ont validé leur vote'));
 mixedHost.click('Continuer sans les joueurs déconnectés');assert(mixedHost.text().includes('2/3 ont validé leur vote'));
 assert(!mixedHost.text().includes('Les votes sont révélés'));
@@ -161,11 +176,38 @@ const awakePeer=[...peers.values()].at(-1);silent.join('Silencieux',timeoutRoom)
 timeoutHost.click('Lancer la partie');timeoutHost.vote(0);awake.vote(0);
 assert(!timeoutHost.text().includes('Les votes sont révélés'));
 clock+=21000;
-awakePeer.channels.find(c=>c.open).send({type:'ping'});flush();
-timeoutHost.intervals.forEach(fn=>fn());flush();
+awakePeer.send(JSON.stringify({type:'ping'}));flush();
+const hostConnection=[...peers.values()].find(p=>p.room===awakePeer.room);
+hostConnection.send(JSON.stringify({type:'ping'}));flush();
+awakePeer.room.sweep();flush();
 assert(!timeoutHost.text().includes('Les votes sont révélés'));
 assert(!awake.text().includes('Les votes sont révélés'));
 assert(timeoutHost.text().includes('2/3 ont validé leur vote'));
 timeoutHost.click('Continuer sans les joueurs déconnectés');assert(awake.text().includes('Les votes sont révélés'));
 timeoutHost.click('Quitter et terminer la partie');
 console.log('OK : délai de présence sans révélation prématurée ; continuation décidée par l’hôte.');
+
+// La reprise de l’hôte conserve la salle et ses droits.
+const original=page();
+original.create('Hôte');
+const recoveryCode=nodes(original.app).find(n=>n.className==='code').textContent;
+[...peers.values()].at(-1).close();flush();
+const restored=page(Object.fromEntries(original.storage));
+restored.click('Retrouver ma partie '+recoveryCode);
+assert(restored.text().includes('Lancer la partie'));
+restored.click('Quitter et terminer la partie');
+console.log('OK : reprise de la place de l’hôte après rechargement.');
+
+// Simuler quatre connexions sans réponse, puis vérifier le retour à l’accueil.
+let attempts=0;
+class SilentSocket {
+  constructor(){attempts++;}
+  close(){}
+}
+const failed=page({},'',qrcode,SilentSocket);
+failed.join('Test','5432');
+assert.equal(attempts,4);
+assert(failed.status.textContent.includes('4 essais'));
+assert.equal(homeNode(failed,'code').value,'5432');
+assert(!homeNode(failed,'join-submit').disabled);
+console.log('OK : arrêt après quatre essais et numéro conservé.');

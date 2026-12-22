@@ -1,3 +1,7 @@
+# Vérifications — version 1.13
+
+Les cinq suites Node couvrent le moteur, les images, la validation des votes, les pages avec WebSocket simulé et la restauration de la salle après copie structurée. Wrangler vérifie la compilation avec `npx wrangler@4 deploy --dry-run`. Les essais sur téléphones et le stockage Cloudflare réel restent à valider. Les résultats PeerJS ci-dessous concernent les versions précédentes.
+
 # Vérifications — version 1.12
 
 Les tests d’interface simulés vérifient l’action principale de jointure, le bouton de création séparé, les champs requis, le nettoyage des caractères non numériques, le lien prérempli et l’absence de création accidentelle à la touche Entrée. Les parcours création, jointure, reconnexion, vote et podium passent. Le contrôle visuel navigateur n’a pas pu démarrer (accès au cache Playwright refusé) ; aucun essai sur Safari ou téléphone physique n’est revendiqué pour cette version. Les 17 tests moteur, les 10 régressions de validation et les 48 chemins d’images passent également.

@@ -2,7 +2,26 @@
 
 Application en français, HTML/CSS/JavaScript vanille sans compilation, pour 3 à 8 joueurs. Jeu de Yvon Landry · NovyLand Games.
 
-## Version 1.10 — photos et hashtags fournis
+## Version 1.13 — Cloudflare
+
+L’interface reste sur GitHub Pages. Chaque téléphone communique par WebSocket sécurisé avec le Worker `hashtag-api`. Chaque numéro à quatre chiffres correspond à un Durable Object SQLite. Le serveur réutilise le moteur de `script.js`, valide les actions et envoie à chacun sa vue privée. Les parties PeerJS antérieures ne sont pas transférables.
+
+### Publication
+
+1. À la racine du dépôt, avec Node.js et un compte Cloudflare, exécuter `npx wrangler@4 login` si nécessaire, puis `npx wrangler@4 deploy`. La migration v1 crée la classe HashtagRoom.
+2. Vérifier que [le point de contrôle](https://hashtag-api.novyland.workers.dev/health) renvoie la version 1.13. Si Wrangler indique un autre domaine, ajuster l’adresse wss dans `script.js` avant la publication du site.
+3. Publier ensuite `index.html`, `script.js`, `style.css`, `assets/` et `images/` sur GitHub Pages. Origines acceptées en production : https://novyland.ca, https://www.novyland.ca et https://novyland-cmd.github.io. Recharger tous les appareils.
+4. Vérifier le salon avec trois appareils, dont un Android par QR. Tester une manche complète, actualiser la page de l’hôte, reprendre sa place puis terminer la partie.
+
+Pour un essai local, lancer `npx wrangler@4 dev --local --port 8787` et, dans un autre terminal, `python3 -m http.server 8000 --bind 127.0.0.1`. Ouvrir http://127.0.0.1:8000 dans trois onglets.
+
+### Reconnexion et confidentialité
+
+Le navigateur conserve l’identité et son secret dans le stockage de session de l’onglet. Après une actualisation, choisir « Retrouver ma partie », y compris pour l’hôte. Fermer définitivement cet onglet peut faire perdre son rôle. Aucun transfert d’hôte n’est prévu. Après quatre essais infructueux, le jeu revient à l’accueil.
+
+Le serveur conserve les noms, les secrets de reprise, les votes et la progression. Avant révélation, chaque joueur voit seulement son propre choix et les indicateurs de validation. Une coupure silencieuse est détectée en environ 20 à 25 secondes. La salle est supprimée lorsque l’hôte termine la partie ou après deux heures sans connexion active. Un code permet de rejoindre un salon ouvert, il ne garantit pas sa confidentialité.
+
+## Historique — version 1.10 — photos et hashtags fournis
 
 - 48 photos de la nouvelle archive `Images.zip` sont intégrées sans recompression : `image-01.jpg` à `image-30.jpg`, puis `Image-31.PNG` à `Image-48.PNG`. La casse des noms est conservée et référencée explicitement dans `IMAGE_FILES` pour GitHub Pages.
 - Les anciennes photos sont remplacées. Les 48 cartes sont tirées sans répétition jusqu’à épuisement, puis le paquet est remélangé, y compris lors d’une revanche.
@@ -76,43 +95,10 @@ Après remplacement des fichiers sur GitHub Pages, recharger chaque onglet pour 
 
 Chaque clic sur « Rejoindre » crée un joueur distinct, même si deux onglets démarrent avec le même stockage de session. Pour retrouver une place après rechargement, utiliser « Retrouver la partie ». Une autre page ne peut plus remplacer silencieusement un joueur encore actif. Le moteur attend les validations prévues pour la manche. Depuis la version 1.9, une coupure ne retire plus automatiquement un joueur de cette liste ; l’hôte peut décider explicitement de continuer sans les déconnectés.
 
-Après mise à jour du dépôt, **remplacer tous les fichiers de l’application, fermer les anciennes parties, puis recharger chaque onglet**. Le pied de page doit désormais afficher **Version 1.10 · Cartes sur table**. Les références CSS/JavaScript comportent un numéro de version pour éviter de reprendre un ancien fichier du cache. Les échanges réseau incluent aussi une version de protocole ; des versions incompatibles sont refusées avec un message invitant à recharger.
-
-## GitHub Pages
-
-1. Déposer **le contenu de ce dossier**, dont `index.html`, `style.css`, `script.js` et `images/`, à la racine du dépôt.
-2. Dans Settings → Pages, publier la branche et le dossier contenant ces fichiers.
-3. Ouvrir l’URL HTTPS générée. Aucun build, compte applicatif, clé API ou installation npm n’est nécessaire. Conserver le dossier `assets/` contenant les matières et les décorations.
-4. L’hôte entre son nom, crée le salon, puis partage son lien ou son numéro. Les autres joueurs ouvrent la même application et rejoignent. Le lancement exige 3 joueurs connectés.
-
-Les chemins relatifs fonctionnent aussi quand Pages héberge l’application dans un sous-dossier de dépôt. Les dossiers `tests/` et ce document sont facultatifs pour l’hébergement.
-
-Pour essayer localement depuis ce dossier : `python3 -m http.server 8000`, puis ouvrir http://localhost:8000. Un fichier ouvert en `file://` n’est pas la méthode de test recommandée. Pour des téléphones distants, préférer l’URL HTTPS Pages.
-
-## Réseau et confidentialité
-
-PeerJS **1.5.4** est chargé depuis `https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js`. L’identifiant hôte est `novyland-dlh-` suivi d’un nombre de 1000 à 9999. Une collision déclenche une nouvelle tentative, jusqu’à 20 réessais. L’hôte seul traite les actions, tire les cartes, calcule les scores et change les phases.
-
-Chaque joueur, y compris l’écran normal de l’hôte, reçoit une vue créée par une liste blanche. Avant révélation, elle contient les noms, scores, présences, indicateurs « a voté » et **son propre vote uniquement**. Les votes adverses, les secrets d’identité et les paquets ne sont jamais transmis dans cette vue. Les messages d’un joueur ne peuvent ni révéler une manche ni modifier les scores. Les votes sont validés par connexion authentifiée, numéro de manche et choix entier de 0 à 5. Les noms sont limités à 24 caractères et affichés avec `textContent`, sans insertion HTML.
-
-L’hôte, en tant qu’autorité sur son propre appareil, détient nécessairement les votes et peut inspecter sa mémoire. La confidentialité protège les joueurs entre eux, pas contre un hôte qui modifie le code ou ouvre ses outils de développement. Un numéro à quatre chiffres facilite la jointure ; il ne constitue pas un contrôle d’accès privé. Ne pas utiliser de noms sensibles.
-
-« Sans serveur » signifie **sans serveur de jeu à déployer**. Internet, le CDN et le service public de signalisation PeerJS restent nécessaires ; Google Fonts est facultatif avec repli système. PeerJS établit les connexions WebRTC via sa signalisation : https://peerjs.com/client/getting-started . Certains réseaux, VPN ou NAT peuvent empêcher les connexions directes. Aucun service TURN dédié ni garantie de disponibilité du service public ne sont fournis.
-
-## Reconnexion et présence
-
-- Un identifiant de joueur et un secret aléatoire sont enregistrés dans `sessionStorage` pour cet onglet. Le secret n’est communiqué qu’à l’hôte lors de la jointure ; il n’apparaît jamais dans les vues publiques. Pour notifier son départ, utiliser « Quitter la partie » ; fermer un onglet joueur est traité comme une déconnexion temporaire pour permettre son rechargement et sa reconnexion. Si le réseau est déjà coupé, la notification de départ ne peut pas parvenir à l’hôte : celui-ci peut terminer le vote manuellement.
-- Après veille, perte de liaison ou retour sur l’onglet : tentatives automatiques de reconnexion. Un joueur connu peut reprendre sa place après le lancement, uniquement avec son secret d’origine. Sa connexion précédente est remplacée.
-- Après rechargement d’un **joueur**, cliquer sur « Retrouver la partie » dans le même onglet. « Rejoindre » crée désormais toujours un nouveau joueur, tandis que « Retrouver la partie » et les reconnexions automatiques conservent l’identité existante. Son score et son vote validé sont récupérés auprès de l’hôte.
-- Battements toutes les 4 secondes ; un joueur silencieux est marqué déconnecté au-delà de 20 secondes environ. Une fermeture détectée peut être traitée plus tôt. L’absence de réponse de l’hôte provoque aussi de nouvelles tentatives.
-- Les places restent réservées aux joueurs temporairement déconnectés. « Quitter la partie » permet un départ volontaire à tout moment : la place est libérée au salon, et un retour après départ volontaire est refusé une fois la partie commencée. Aucun nouveau joueur n’entre après lancement ; aucune expulsion n’est prévue.
-- **L’hôte doit garder sa page ouverte et son téléphone éveillé.** Aucun transfert d’hôte, stockage persistant de partie ou rétablissement après fermeture/rechargement de l’hôte n’est fourni. « Quitter et terminer la partie » diffuse immédiatement une fermeture pour tous. Une fermeture ou un rechargement de sa page tente également de notifier les joueurs. Si cet envoi est impossible (coupure brutale, processus détruit), chaque client termine après environ 30 secondes sans réponse de l’hôte. Une veille ou une coupure de plus de 30 secondes peut donc aussi terminer la session sur les clients : sans serveur externe, on ne peut pas distinguer avec certitude une fermeture d’une perte de réseau.
-- Si `sessionStorage` est bloqué ou effacé, l’identité ne survit pas au rechargement. Un nouvel onglet ne garantit pas de retrouver son identité. Une nouvelle inscription avec « Rejoindre » génère une identité distincte même si le stockage a été copié depuis un autre onglet. Une tentative de reprise depuis un autre onglet ne peut pas remplacer un joueur dont la connexion est encore active.
-
 ## Décisions de règles
 
 - Majorité **relative** : un seul hashtag ayant strictement plus de voix que tous les autres gagne. Une égalité au maximum donne zéro point à tous ; zéro vote donne aussi zéro point.
-- Les votes peuvent être modifiés et validés jusqu’au traitement de la révélation par l’hôte. Le dernier vote validé reçu fait foi. Le moteur refuse toute révélation automatique tant que tous les participants encore attendus pour la manche n’ont pas validé leur vote. Seule l’action explicite de l’hôte peut contourner cette attente. Dès que tous les participants encore attendus ont validé, révélation automatique : le dernier votant n’a alors plus de délai pour changer.
+- Les votes peuvent être modifiés et validés jusqu’au traitement de la révélation par le serveur. Le dernier vote validé reçu fait foi. Le moteur refuse toute révélation automatique tant que tous les participants encore attendus pour la manche n’ont pas validé leur vote. Seule l’action explicite de l’hôte peut contourner cette attente. Dès que tous les participants encore attendus ont validé, révélation automatique : le dernier votant n’a alors plus de délai pour changer.
 - Les résultats restent secrets jusqu’à la validation de tous les participants attendus, ou jusqu’à une révélation forcée et confirmée par l’hôte. Une déconnexion ne retire aucun participant automatiquement ; l’hôte peut décider de continuer sans les déconnectés qui n’ont pas encore validé. Les votes déjà validés restent enregistrés pendant une déconnexion temporaire. En revanche, un départ volontaire retire le joueur de ce nombre et supprime son vote encore secret ; les résultats déjà révélés restent inchangés. Après révélation, « Manche suivante » ouvre le prochain vote. La partie peut continuer avec moins de trois participants après des départs ; trois restent nécessaires pour un nouveau lancement au salon.
 - Un joueur seul au meilleur score et ayant au moins 5 points remporte immédiatement la partie sur le plan logique. La manche affiche ses résultats ; « Voir le gagnant » ouvre le classement final. Aucune manche suivante n’est possible après cette victoire.
 - Si plusieurs joueurs partagent le meilleur score à 5 ou plus, tous les joueurs qui n’ont pas quitté continuent jusqu’à ce qu’un seul soit en tête. Un gagnant peut donc terminer à 6, 7 points ou davantage ; le nombre exact reste affiché à côté des cinq pastilles.
@@ -135,7 +121,9 @@ Voir `TESTS.md` pour les résultats et limites. Les tests du moteur sont reprodu
 
 `node tests/active-voters.cjs`
 
-Node n’est nécessaire qu’à ces tests, jamais à l’utilisation ou au déploiement du jeu.
+`node tests/images.cjs`
+
+`node tests/cloudflare.cjs`
 
 ## Version 1.11 — casse des chemins JPEG
 
