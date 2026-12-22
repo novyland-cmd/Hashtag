@@ -48,12 +48,12 @@ class WebSocket {
     defer(()=>{this.room.disconnect(this.server);this.onclose();});
   }
 }
-function page(initial={},search='',qrGenerator=qrcode,Socket=WebSocket){
+function page(initial={},search='',qrGenerator=qrcode,Socket=WebSocket,localStorage,delays){
   const app=new Element('main'),status=new Element('p');
   const document={activeElement:null,visibilityState:'visible',createElement:t=>new Element(t),addEventListener(){},getElementById(id){if(id==='app')return app;if(id==='status')return status;return nodes(app).find(n=>n.id===id);}};
   const storage=new Map(Object.entries(initial)),intervals=[];
   const shared=[];
-  const context={document,WebSocket:Socket,Date:TestDate,crypto:{randomUUID},URLSearchParams,URL,qrcode:qrGenerator,location:{search,href:'https://example.test/Hashtag/'+search+'#accueil'},navigator:{share:data=>shared.push(data.url)},window:{addEventListener(){}},sessionStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},setInterval:fn=>intervals.push(fn),setTimeout:(fn,ms)=>{if(ms<=300||Socket!==WebSocket)defer(fn);return 1;},clearTimeout(){}};
+  const context={document,localStorage,WebSocket:Socket,Date:TestDate,crypto:{randomUUID},URLSearchParams,URL,qrcode:qrGenerator,location:{search,href:'https://example.test/Hashtag/'+search+'#accueil'},navigator:{share:data=>shared.push(data.url)},window:{addEventListener(){}},sessionStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},setInterval:fn=>intervals.push(fn),setTimeout:(fn,ms)=>{if(delays){delays.set(fn,ms);return fn;}if(ms<=300||Socket!==WebSocket)defer(fn);return 1;},clearTimeout(fn){delays?.delete(fn);}};
   vm.runInNewContext(source,context);
   return {app,status,storage,intervals,shared,field(id,value){const input=document.getElementById(id);input.value=value;input.oninput?.();},click(text){const b=nodes(app).find(n=>n.tagName==='button'&&n.textContent===text);assert(b,`Bouton absent : ${text}`);assert(!b.disabled,`Bouton désactivé : ${text}`);b.onclick();flush();},create(name){
     if(document.getElementById('back-home'))this.click('Retour');
@@ -227,3 +227,56 @@ assert(failed.status.textContent.includes('4 essais'));
 assert.equal(homeNode(failed,'code').value,'5432');
 assert(!homeNode(failed,'join-submit').disabled);
 console.log('OK : arrêt après quatre essais et numéro conservé.');
+
+// Une partie commencée refuse les nouveaux joueurs. Rejoindre avec le même
+// nom et le même code doit donc réutiliser la place déjà confirmée.
+const trio=page(),second=page(),third=page();
+trio.create('Yvon');
+const trioCode=nodes(trio.app).find(n=>n.className==='code').textContent;
+second.join('Julie',trioCode);third.join('Marc',trioCode);
+trio.click('Lancer la partie');third.vote(0);trio.vote(0);
+const oldGuest=[...peers.values()].at(-1);
+oldGuest.close();flush();
+const again=page(Object.fromEntries(third.storage));
+again.join('Marc',trioCode);
+assert(again.text().includes('Changer mon vote'),'Le joueur doit retrouver son vote');
+assert.equal(again.storage.get('dlh-identity'),third.storage.get('dlh-identity'));
+assert.equal(oldGuest.room.game.players.length,3);
+second.vote(1);
+assert(again.text().includes('Les votes sont révélés'));
+console.log('OK : reprise par nom et numéro à trois joueurs, sans perte du vote.');
+
+const data=new Map(), delays=new Map();
+const browser={getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)};
+let outage=false;
+class MobileSocket {
+  constructor(url){return outage?new SilentSocket():new WebSocket(url);}
+}
+const mobile=page({},'',qrcode,MobileSocket,browser,delays);
+const organizer=page(),friend=page();
+organizer.create('Hôte');
+const mobileCode=nodes(organizer.app).find(n=>n.className==='code').textContent;
+friend.join('Alice',mobileCode);mobile.join('Bob',mobileCode);
+organizer.click('Lancer la partie');
+organizer.vote(1);friend.vote(1);
+outage=true;
+const mobileLink=[...peers.values()].at(-1);
+mobileLink.close();flush();
+for(let i=0;i<6;i++){
+  const [fn]=delays.keys();
+  delays.delete(fn);fn();flush();
+}
+assert(mobile.text().includes('Reprendre la partie'));
+assert(organizer.text().includes('2/3 ont validé'));
+outage=false;
+mobile.click('Reprendre la partie');
+assert(mobile.text().includes('2/3 ont validé'));
+[...peers.values()].at(-1).close();flush();
+const reopened=page({},'?p='+mobileCode,qrcode,WebSocket,browser);
+reopened.join('Bob',mobileCode);
+reopened.vote(2);
+assert(reopened.text().includes('Les votes sont révélés'));
+assert.equal(mobileLink.room.game.players.length,3);
+reopened.click('Quitter la partie');
+assert.equal(data.size,0);
+console.log('OK : longue coupure, reprise manuelle, nouvel onglet QR et validation du troisième vote.');

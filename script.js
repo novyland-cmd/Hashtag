@@ -334,10 +334,42 @@ if(typeof document!=='undefined') (()=>{
     identity={id:uuid(),token:uuid()};
     save('dlh-identity',JSON.stringify(identity));save('dlh-room','');
   }
+  function sessionRoom(){
+    try{
+      const seat=JSON.parse(read('dlh-room'));
+      if(seat&&!seat.name)seat.name=read('dlh-name');
+      return seat;
+    }catch{return null;}
+  }
+  // Une invitation peut rouvrir le jeu dans un autre onglet du même navigateur.
+  // Seule la dernière place confirmée y est proposée pendant deux heures.
+  const backupKey='dlh-last-seat';
+  function lastSeat(){
+    try{
+      const seat=JSON.parse(localStorage.getItem(backupKey));
+      if(seat?.expires>Date.now())return seat;
+      localStorage.removeItem(backupKey);
+    }catch{/* Le stockage partagé est facultatif. */}
+    return null;
+  }
+  function rememberSeat(){
+    const seat={code,host,name,identity};
+    save('dlh-name',name);
+    save('dlh-room',JSON.stringify(seat));
+    try{localStorage.setItem(backupKey,JSON.stringify({...seat,expires:Date.now()+7200000}));}catch{}
+  }
+  function resumeSeat(seat){
+    identity=seat.identity||identity;
+    name=seat.name||name;
+    save('dlh-identity',JSON.stringify(identity));
+    save('dlh-name',name);
+    connect(seat.code,'resume');
+  }
   function startJoin(room){
     if(connecting||state)return;
-    // Une nouvelle inscription ne réutilise JAMAIS une identité copiée d’un
-    // autre onglet. « Retrouver la partie » conserve, lui, l’identité existante.
+    const seat=[sessionRoom(),lastSeat()].find(s=>s?.code===room&&
+      s.name?.toLowerCase()===name.toLowerCase());
+    if(seat)return resumeSeat(seat);
     newIdentity();joinRoom(room);
   }
   let conn=null, state=null, host=false, code='', name=read('dlh-name')||'';
@@ -349,7 +381,7 @@ if(typeof document!=='undefined') (()=>{
   function send(data){
     if(conn?.readyState===1)conn.send(JSON.stringify(data));
   }
-  function getName(){const n=$('name').value.trim().slice(0,24);if(!n){$('name').reportValidity();return null;} name=n;save('dlh-name',name);return name;}
+  function getName(){const n=$('name').value.trim().slice(0,24);if(!n){$('name').reportValidity();return null;} name=n;return name;}
   function finish(message) {
     clearTimeout(retryTimer);
     const old=conn;
@@ -357,6 +389,10 @@ if(typeof document!=='undefined') (()=>{
     old?.close();
     exiting=online=connecting=host=hostRevealArmed=false;
     state=selected=null;
+    const backup=lastSeat();
+    if(backup?.code===code&&backup.identity.id===identity.id){
+      try{localStorage.removeItem(backupKey);}catch{}
+    }
     code=roundKey='';
     save('dlh-room','');
     draftCode='';
@@ -394,10 +430,10 @@ if(typeof document!=='undefined') (()=>{
     const joining=mode==='join';
     const title=mode==='menu'?'Quel hashtag fera la majorité ?':joining?'Rejoindre une partie':'Créer une partie';
     section.append(el('div','LE JEU DE LA MAJORITÉ','eyebrow'),el('h1',title));
-    const session=(()=>{try{return JSON.parse(read('dlh-room'));}catch{return null;}})();
+    const session=sessionRoom()||lastSeat();
     function addRecovery(){
-      if(!session?.code||!name)return;
-      const recover=button('Retrouver ma partie '+session.code,()=>connect(session.code,'resume'),'secondary');
+      if(!session?.code||!(session.name||name))return;
+      const recover=button('Retrouver ma partie '+session.code,()=>resumeSeat(session),'secondary');
       recover.id='recover-room';
       section.append(recover);
     }
@@ -447,20 +483,38 @@ if(typeof document!=='undefined') (()=>{
   }
   function joinRoom(room){connect(room,'join');}
 
+  function showRecovery(){
+    const panel=el('section',undefined,'panel hero home-panel');
+    panel.append(el('h1','Connexion interrompue'),el('p','Partie '+code+' · '+name));
+    const retry=button('Reprendre la partie',()=>connect(code,'resume'));
+    retry.id='recover-room';
+    const back=button('Retour à l’accueil',()=>{
+      state=selected=null;
+      roundKey='';
+      hostRevealArmed=false;
+      home();
+    },'secondary');
+    back.id='back-home';
+    panel.append(retry,back);
+    $('leave-slot')?.replaceChildren();
+    app.replaceChildren(panel);
+    status('Vérifie ta connexion Internet, puis réessaie de reprendre ta place.');
+  }
+
   function connect(room,type,attempt=0,collisions=0){
     clearTimeout(retryTimer);
     const old=conn;
     conn=null;
     old?.close();
     code=room;
-    if(type==='create'||type==='join')save('dlh-room',JSON.stringify({code,host:type==='create'}));
+
     connecting=true;
     online=false;
     if(!state)host=type==='create';
     status(attempt ? 'Reconnexion… ('+attempt+'/3)' : 'Connexion à la partie…');
     let socket;
     try { socket=new WebSocket(server+'/rooms/'+code); }
-    catch { connecting=false;status('Connexion bloquée. Essayez un autre navigateur.');return; }
+    catch { connecting=false;if(state)showRecovery();status('Connexion bloquée. Essayez un autre navigateur.');return; }
     conn=socket;
     const timer=setTimeout(lost,12000);
     function lost(){
@@ -470,9 +524,13 @@ if(typeof document!=='undefined') (()=>{
       socket.close();
       online=false;
       if(exiting)return;
-      if(state)render();
+      if(state)connecting=true;
       if(attempt>=3){
         connecting=false;
+        if(state||type==='resume'){
+          showRecovery();
+          return;
+        }
         state=null;
         selected=null;
         roundKey='';
@@ -500,8 +558,10 @@ if(typeof document!=='undefined') (()=>{
           connect(String(1000+Math.floor(Math.random()*9000)),type,0,collisions+1);
           return;
         }
-        if(type==='resume' && !state && m.active){
-          conn=null;socket.close();connecting=false;status(m.message);return;
+        if(type==='resume' && m.active){
+          conn=null;socket.close();connecting=false;
+          if(state)showRecovery();
+          status(m.message+' Si la connexion a été coupée, réessaie dans 20 secondes.');return;
         }
         finish(m.message);return;
       }
@@ -512,8 +572,9 @@ if(typeof document!=='undefined') (()=>{
       host=m.host;
       state=m.state;
       connecting=false;
+      if(!online)rememberSeat();
       online=true;
-      save('dlh-room',JSON.stringify({code,host}));
+      attempt=0;
       status('Connecté à la partie '+code);
       render();
     };
@@ -684,7 +745,10 @@ if(typeof document!=='undefined') (()=>{
   }
   setInterval(heartbeat,5000);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')heartbeat();});
-  window.addEventListener('online',heartbeat);
+  window.addEventListener('online',()=>{
+    if(state&&!online&&!connecting&&!exiting)connect(code,'resume');
+    else heartbeat();
+  });
   window.addEventListener('pagehide',()=>{
     clearTimeout(retryTimer);connecting=false;
     if(conn){const old=conn;conn=null;old.close();online=false;}

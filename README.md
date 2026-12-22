@@ -17,7 +17,7 @@ Pour un essai local, lancer `npx wrangler@4 dev --local --port 8787` et, dans un
 
 ### Reconnexion et confidentialité
 
-Le navigateur conserve l’identité et son secret dans le stockage de session de l’onglet. Après une actualisation, choisir « Retrouver ma partie », y compris pour l’hôte. Fermer définitivement cet onglet peut faire perdre son rôle. Aucun transfert d’hôte n’est prévu. Après quatre essais infructueux, le jeu revient à l’accueil.
+Le navigateur conserve l’identité et son secret dans le stockage de session de l’onglet. Après une actualisation, choisir « Retrouver ma partie », y compris pour l’hôte. Depuis la version 1.13.1, le même navigateur peut retrouver la dernière place confirmée pendant deux heures. Le nom, le code et le secret sont aussi enregistrés dans localStorage si disponible. Le délai est vérifié à la lecture. Sur un appareil partagé, quitter explicitement la partie avant de passer la main. Aucun transfert d’hôte n’est prévu. Si les tentatives automatiques échouent en cours de partie, choisir « Reprendre la partie ».
 
 Le serveur conserve les noms, les secrets de reprise, les votes et la progression. Avant révélation, chaque joueur voit seulement son propre choix et les indicateurs de validation. Une coupure silencieuse est détectée en environ 20 à 25 secondes. La salle est supprimée lorsque l’hôte termine la partie ou après deux heures sans connexion active. Un code permet de rejoindre un salon ouvert, il ne garantit pas sa confidentialité.
 
@@ -93,7 +93,7 @@ Après remplacement des fichiers sur GitHub Pages, recharger chaque onglet pour 
 
 ## Identités entre onglets — correction conservée depuis la version 1.3
 
-Chaque clic sur « Rejoindre » crée un joueur distinct, même si deux onglets démarrent avec le même stockage de session. Pour retrouver une place après rechargement, utiliser « Retrouver la partie ». Une autre page ne peut plus remplacer silencieusement un joueur encore actif. Le moteur attend les validations prévues pour la manche. Depuis la version 1.9, une coupure ne retire plus automatiquement un joueur de cette liste ; l’hôte peut décider explicitement de continuer sans les déconnectés.
+Avec le même numéro et le même nom, « Rejoindre » reprend une place enregistrée. Pour créer un joueur distinct sur le même navigateur, utiliser un autre nom. Pour retrouver une place après rechargement, utiliser « Retrouver la partie ». Une autre page ne peut plus remplacer silencieusement un joueur encore actif. Le moteur attend les validations prévues pour la manche. Depuis la version 1.9, une coupure ne retire plus automatiquement un joueur de cette liste ; l’hôte peut décider explicitement de continuer sans les déconnectés.
 
 ## Décisions de règles
 
